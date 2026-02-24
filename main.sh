@@ -41,6 +41,11 @@ main() {
 				display_mitre_matrix
 				exit
 				;;
+			--alternatives )
+				shift
+				setup_alternatives "$@"
+				exit
+				;;
 			--at )
 				shift
 				setup_at "$@"
@@ -96,9 +101,19 @@ main() {
 				setup_git_persistence "$@"
 				exit
 				;;
+			--graphical-session )
+				shift
+				setup_graphical_session "$@"
+				exit
+				;;
 			--grub )
 				shift
 				setup_grub "$@"
+				exit
+				;;
+			--hwcaps )
+				shift
+				setup_hwcaps "$@"
 				exit
 				;;
 			--initd )
@@ -116,9 +131,19 @@ main() {
 				setup_ld_preload_backdoor "$@"
 				exit
 				;;
+			--less )
+				shift
+				setup_less "$@"
+				exit
+				;;
 			--lkm )
 				shift
 				setup_lkm_backdoor "$@"
+				exit
+				;;
+			--logrotate )
+				shift
+				setup_logrotate "$@"
 				exit
 				;;
 			--malicious-container )
@@ -139,6 +164,11 @@ main() {
 			--network-manager )
 				shift
 				setup_network_manager "$@"
+				exit
+				;;
+			--nss )
+				shift
+				setup_nss "$@"
 				exit
 				;;
 			--package-manager )
@@ -166,6 +196,11 @@ main() {
 				setup_polkit "$@"
 				exit
 				;;
+			--python-pth )
+				shift
+				setup_python_pth "$@"
+				exit
+				;;
 			--rc-local )
 				shift
 				setup_rc_local_backdoor "$@"
@@ -186,9 +221,19 @@ main() {
 				setup_shell_profile "$@"
 				exit
 				;;
+			--shadow-suid )
+				shift
+				setup_shadow_suid "$@"
+				exit
+				;;
 			--ssh-key )
 				shift
 				setup_ssh_key "$@"
+				exit
+				;;
+			--sshd-opts )
+				shift
+				setup_sshd_opts "$@"
 				exit
 				;;
 			--sudoers )
@@ -209,6 +254,16 @@ main() {
 			--systemd )
 				shift
 				setup_systemd "$@"
+				exit
+				;;
+			--systemd-dropin )
+				shift
+				setup_systemd_dropin "$@"
+				exit
+				;;
+			--tmpfiles )
+				shift
+				setup_tmpfiles "$@"
 				exit
 				;;
 			--udev )
@@ -235,7 +290,7 @@ main() {
 					echo "Example 2: ./panix.sh --revert all"
 					echo "Example 3: ./panix.sh --revert-all"
 					echo ""
-					echo "Modules: all, at, authorized-keys, backdoor-user, bind-shell, cap, create-user, cron, malicious-container, generator, git, initd, ld-preload, lkm, malicious-package, motd, package-manager, pam, passwd-user, password-change, rc-local, rootkit, shell-profile, ssh-key, sudoers, suid, system-binary, systemd, udev, xdg"
+					echo "Modules: all, alternatives, at, authorized-keys, backdoor-user, bind-shell, cap, create-user, cron, dbus, malicious-container, generator, git, hwcaps, initd, ld-preload, less, lkm, logrotate, malicious-package, motd, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, shadow-suid, shell-profile, ssh-key, sshd-opts, sudoers, suid, system-binary, systemd, systemd-dropin, tmpfiles, udev, xdg, graphical-session"
 					echo ""
 					exit 1
 				fi
