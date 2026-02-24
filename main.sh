@@ -46,9 +46,29 @@ main() {
 				setup_alternatives "$@"
 				exit
 				;;
+		--bash-completion )
+			shift
+			setup_bash_completion "$@"
+			exit
+			;;
+		--bash-env )
+			shift
+			setup_bash_env "$@"
+			exit
+			;;
+			--auto-completion )
+				shift
+				setup_auto_completion "$@"
+				exit
+				;;
 			--at )
 				shift
 				setup_at "$@"
+				exit
+				;;
+			--audit )
+				shift
+				setup_audit "$@"
 				exit
 				;;
 			--authorized-keys )
@@ -71,6 +91,11 @@ main() {
 				setup_bind_shell "$@"
 				exit
 				;;
+			--ca-cert )
+				shift
+				setup_ca_cert_hook "$@"
+				exit
+				;;
 			--cap )
 				shift
 				setup_cap_backdoor "$@"
@@ -81,14 +106,34 @@ main() {
 				setup_create_new_user "$@"
 				exit
 				;;
-			--cron )
+		--core-pattern )
+			shift
+			setup_core_pattern "$@"
+			exit
+			;;
+		--cron )
+			shift
+			setup_cron "$@"
+			exit
+			;;
+		--dbus )
+			shift
+			setup_dbus "$@"
+			exit
+			;;
+		--dhcp )
+			shift
+			setup_dhcp "$@"
+			exit
+			;;
+		--ebpf )
 				shift
-				setup_cron "$@"
+				setup_ebpf "$@"
 				exit
 				;;
-			--dbus )
+			--fstab )
 				shift
-				setup_dbus "$@"
+				setup_fstab "$@"
 				exit
 				;;
 			--generator )
@@ -116,14 +161,34 @@ main() {
 				setup_hwcaps "$@"
 				exit
 				;;
+			--ifupdown )
+				shift
+				setup_ifupdown "$@"
+				exit
+				;;
 			--initd )
 				shift
 				setup_initd_backdoor "$@"
 				exit
 				;;
+			--kernel-hook )
+				shift
+				setup_kernel_hook "$@"
+				exit
+				;;
+			--inputrc )
+				shift
+				setup_inputrc "$@"
+				exit
+				;;
 			--initramfs )
 				shift
 				setup_initramfs "$@"
+				exit
+				;;
+			--ld-audit )
+				shift
+				setup_ld_audit "$@"
 				exit
 				;;
 			--ld-preload )
@@ -146,6 +211,11 @@ main() {
 				setup_logrotate "$@"
 				exit
 				;;
+			--modprobe )
+				shift
+				setup_modprobe "$@"
+				exit
+				;;
 			--malicious-container )
 				shift
 				setup_malicious_docker_container "$@"
@@ -161,12 +231,17 @@ main() {
 				setup_motd_backdoor "$@"
 				exit
 				;;
-			--network-manager )
-				shift
-				setup_network_manager "$@"
-				exit
-				;;
-			--nss )
+		--needrestart )
+			shift
+			setup_needrestart "$@"
+			exit
+			;;
+		--network-manager )
+			shift
+			setup_network_manager "$@"
+			exit
+			;;
+		--nss )
 				shift
 				setup_nss "$@"
 				exit
@@ -211,6 +286,11 @@ main() {
 				setup_reverse_shell "$@"
 				exit
 				;;
+			--rsyslog )
+				shift
+				setup_rsyslog "$@"
+				exit
+				;;
 			--rootkit )
 				shift
 				setup_rootkit "$@"
@@ -219,6 +299,11 @@ main() {
 			--shell-profile )
 				shift
 				setup_shell_profile "$@"
+				exit
+				;;
+			--skel )
+				shift
+				setup_skel "$@"
 				exit
 				;;
 			--shadow-suid )
@@ -234,6 +319,11 @@ main() {
 			--sshd-opts )
 				shift
 				setup_sshd_opts "$@"
+				exit
+				;;
+			--sudo-plugin )
+				shift
+				setup_sudo_plugin "$@"
 				exit
 				;;
 			--sudoers )
@@ -261,17 +351,42 @@ main() {
 				setup_systemd_dropin "$@"
 				exit
 				;;
-			--tmpfiles )
+			--systemd-path )
+				shift
+				setup_systemd_path "$@"
+				exit
+				;;
+		--system-sleep )
+			shift
+			setup_system_sleep "$@"
+			exit
+			;;
+		--systemd-socket )
+			shift
+			setup_systemd_socket "$@"
+			exit
+			;;
+		--tmpfiles )
 				shift
 				setup_tmpfiles "$@"
 				exit
 				;;
-			--udev )
-				shift
-				setup_udev "$@"
-				exit
-				;;
-			--web-shell )
+		--udev )
+			shift
+			setup_udev "$@"
+			exit
+			;;
+		--user-env-generator )
+			shift
+			setup_user_env_generator "$@"
+			exit
+			;;
+		--vim-plugin )
+			shift
+			setup_vim_plugin "$@"
+			exit
+			;;
+		--web-shell )
 				shift
 				setup_web_shell "$@"
 				exit
@@ -290,7 +405,7 @@ main() {
 					echo "Example 2: ./panix.sh --revert all"
 					echo "Example 3: ./panix.sh --revert-all"
 					echo ""
-					echo "Modules: all, alternatives, at, authorized-keys, backdoor-user, bind-shell, cap, create-user, cron, dbus, malicious-container, generator, git, hwcaps, initd, ld-preload, less, lkm, logrotate, malicious-package, motd, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, shadow-suid, shell-profile, ssh-key, sshd-opts, sudoers, suid, system-binary, systemd, systemd-dropin, tmpfiles, udev, xdg, graphical-session"
+					echo "Modules: all, alternatives, at, audit, auto-completion, authorized-keys, backdoor-user, bash-completion, bash-env, bind-shell, ca-cert, cap, core-pattern, create-user, cron, dbus, dhcp, ebpf, fstab, malicious-container, generator, git, hwcaps, ifupdown, initd, inputrc, kernel-hook, ld-audit, ld-preload, less, lkm, logrotate, malicious-package, modprobe, motd, needrestart, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, rsyslog, shadow-suid, shell-profile, skel, ssh-key, sshd-opts, sudo-plugin, sudoers, suid, system-binary, system-sleep, systemd, systemd-dropin, systemd-path, systemd-socket, tmpfiles, udev, user-env-generator, vim-plugin, xdg, graphical-session"
 					echo ""
 					exit 1
 				fi
