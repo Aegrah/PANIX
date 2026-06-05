@@ -71,6 +71,11 @@ main() {
 				setup_audit "$@"
 				exit
 				;;
+			--acpi )
+				shift
+				setup_acpi "$@"
+				exit
+				;;
 			--authorized-keys )
 				shift
 				setup_authorized_keys "$@"
@@ -116,6 +121,11 @@ main() {
 			setup_cron "$@"
 			exit
 			;;
+		--cups )
+			shift
+			setup_cups "$@"
+			exit
+			;;
 		--dbus )
 			shift
 			setup_dbus "$@"
@@ -124,6 +134,11 @@ main() {
 		--dhcp )
 			shift
 			setup_dhcp "$@"
+			exit
+			;;
+		--dpkg-hooks )
+			shift
+			setup_dpkg_hooks "$@"
 			exit
 			;;
 		--ebpf )
@@ -214,6 +229,11 @@ main() {
 			--modprobe )
 				shift
 				setup_modprobe "$@"
+				exit
+				;;
+			--modprobe-sysctl )
+				shift
+				setup_modprobe_sysctl "$@"
 				exit
 				;;
 			--malicious-container )
@@ -321,6 +341,11 @@ main() {
 				setup_sshd_opts "$@"
 				exit
 				;;
+			--sshrc )
+				shift
+				setup_sshrc "$@"
+				exit
+				;;
 			--sudo-plugin )
 				shift
 				setup_sudo_plugin "$@"
@@ -361,9 +386,19 @@ main() {
 			setup_system_sleep "$@"
 			exit
 			;;
+		--systemd-shutdown )
+			shift
+			setup_systemd_shutdown "$@"
+			exit
+			;;
 		--systemd-socket )
 			shift
 			setup_systemd_socket "$@"
+			exit
+			;;
+		--tcp-wrappers )
+			shift
+			setup_tcp_wrappers "$@"
 			exit
 			;;
 		--tmpfiles )
@@ -405,7 +440,7 @@ main() {
 					echo "Example 2: ./panix.sh --revert all"
 					echo "Example 3: ./panix.sh --revert-all"
 					echo ""
-					echo "Modules: all, alternatives, at, audit, auto-completion, authorized-keys, backdoor-user, bash-completion, bash-env, bind-shell, ca-cert, cap, core-pattern, create-user, cron, dbus, dhcp, ebpf, fstab, malicious-container, generator, git, hwcaps, ifupdown, initd, inputrc, kernel-hook, ld-audit, ld-preload, less, lkm, logrotate, malicious-package, modprobe, motd, needrestart, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, rsyslog, shadow-suid, shell-profile, skel, ssh-key, sshd-opts, sudo-plugin, sudoers, suid, system-binary, system-sleep, systemd, systemd-dropin, systemd-path, systemd-socket, tmpfiles, udev, user-env-generator, vim-plugin, xdg, graphical-session"
+					echo "Modules: all, acpi, alternatives, at, audit, auto-completion, authorized-keys, backdoor-user, bash-completion, bash-env, bind-shell, ca-cert, cap, core-pattern, create-user, cron, cups, dbus, dhcp, dpkg-hooks, ebpf, fstab, malicious-container, generator, git, hwcaps, ifupdown, initd, inputrc, kernel-hook, ld-audit, ld-preload, less, lkm, logrotate, malicious-package, modprobe, modprobe-sysctl, motd, needrestart, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, rsyslog, shadow-suid, shell-profile, skel, ssh-key, sshd-opts, sshrc, sudo-plugin, sudoers, suid, system-binary, system-sleep, systemd, systemd-dropin, systemd-path, systemd-shutdown, systemd-socket, tcp-wrappers, tmpfiles, udev, user-env-generator, vim-plugin, xdg, graphical-session"
 					echo ""
 					exit 1
 				fi

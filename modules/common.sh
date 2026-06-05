@@ -37,6 +37,7 @@ usage_user() {
 	echo "  --shell-profile        Shell profile persistence"
 	echo "  --skel                 /etc/skel/ poisoning (forward-looking, new user persistence)"
 	echo "  --ssh-key              SSH key persistence"
+	echo "  --sshrc                SSH session run commands persistence (root/user)"
 	echo "  --systemd              Systemd service persistence"
 	echo "  --systemd-dropin       Systemd .conf drop-in override persistence"
 	echo "  --vim-plugin           Vim plugin persistence (fires on every vim/vi open)"
@@ -53,6 +54,7 @@ usage_root() {
 	echo "Root User Options:"
 	echo ""
 	echo "  --at                   At job persistence"
+	echo "  --acpi                 ACPI event handler persistence (hardware event trigger)"
 	echo "  --audit                auditd plugin persistence (audit-event triggered execution)"
 	echo "  --authorized-keys      Add public key to authorized keys"
 	echo "  --alternatives         Alternatives (update-alternatives) persistence"
@@ -67,8 +69,10 @@ usage_root() {
 	echo "  --core-pattern         kernel.core_pattern pipe handler persistence (crash-triggered)"
 	echo "  --create-user          Create a new user"
 	echo "  --cron                 Cron job persistence"
+	echo "  --cups                 CUPS backend/filter persistence (print job trigger)"
 	echo "  --dbus                 D-Bus persistence (system bus / session bus hijacking)"
 	echo "  --dhcp                 DHCP client hook persistence (dhclient/dhcpcd lease-event trigger)"
+	echo "  --dpkg-hooks           dpkg/APT post-invoke hook persistence (package operation trigger)"
 	echo "  --ebpf                eBPF magic packet backdoor (tc LOLBin, kernel-level trigger)"
 	echo "  --fstab                fstab mount helper persistence (boot-time execution)"
 	echo "  --generator            Generator persistence"
@@ -86,6 +90,7 @@ usage_root() {
 	echo "  --lkm                  Loadable Kernel Module (LKM) persistence"
 	echo "  --logrotate            Logrotate postrotate persistence"
 	echo "  --modprobe             modprobe.d install hook persistence (kernel module load trigger)"
+	echo "  --modprobe-sysctl      kernel.modprobe sysctl hijack persistence (module auto-load trigger)"
 	echo "  --malicious-container  Docker container with host escape"
 	echo "  --malicious-package    Build and Install a package for persistence (DPKG/RPM)"
 	echo "  --motd                 Message Of The Day (MOTD) persistence (not available on RHEL derivatives)"
@@ -107,6 +112,7 @@ usage_root() {
 	echo "  --skel                 /etc/skel/ poisoning (forward-looking, new user persistence)"
 	echo "  --ssh-key              SSH key persistence"
 	echo "  --sshd-opts            SSHD AuthorizedKeysCommand proxy persistence"
+	echo "  --sshrc                SSH session run commands persistence (root/user)"
 	echo "  --sudo-plugin          Sudo audit plugin persistence"
 	echo "  --sudoers              Sudoers persistence"
 	echo "  --suid                 SUID persistence"
@@ -115,7 +121,9 @@ usage_root() {
 	echo "  --systemd              Systemd service persistence"
 	echo "  --systemd-dropin       Systemd .conf drop-in override persistence"
 	echo "  --systemd-path         systemd .path unit persistence (filesystem-event trigger)"
+	echo "  --systemd-shutdown     systemd system-shutdown hook persistence (shutdown/reboot trigger)"
 	echo "  --systemd-socket       systemd socket activation persistence (zero-process bind shell)"
+	echo "  --tcp-wrappers         TCP wrappers spawn persistence (/etc/hosts.allow connection trigger)"
 	echo "  --tmpfiles             Tmpfiles.d persistence enabler (self-healing profile.d payload)"
 	echo "  --udev                 Udev (driver) persistence"
 	echo "  --user-env-generator   systemd user-environment-generator persistence (user session trigger)"
@@ -139,6 +147,7 @@ revert_all() {
 		revert_bash_completion
 		revert_bash_env
 		revert_at
+		revert_acpi
 		revert_audit
 		revert_authorized_keys
 		revert_backdoor_user
@@ -148,8 +157,10 @@ revert_all() {
 		revert_core_pattern
 		revert_create_user
 		revert_cron
+		revert_cups
 		revert_dbus
 		revert_dhcp
+		revert_dpkg_hooks
 		revert_ebpf
 		revert_fstab
 		revert_generator
@@ -169,6 +180,7 @@ revert_all() {
 		revert_malicious_container
 		revert_malicious_package
 		revert_modprobe
+		revert_modprobe_sysctl
 		revert_motd_backdoor
 		revert_needrestart
 		revert_network_manager
@@ -188,6 +200,7 @@ revert_all() {
 		revert_skel
 		revert_ssh_key
 		revert_sshd_opts
+		revert_sshrc
 		revert_sudo_plugin
 		revert_sudoers
 		revert_suid
@@ -196,7 +209,9 @@ revert_all() {
 		revert_systemd
 		revert_systemd_dropin
 		revert_systemd_path
+		revert_systemd_shutdown
 		revert_systemd_socket
+		revert_tcp_wrappers
 		revert_tmpfiles
 		revert_udev
 		revert_user_env_generator

