@@ -254,4 +254,10 @@ EOF
 	echo "    - /proc/sys/kernel/modprobe is rarely checked"
 	echo "    - sysctl.d files are trusted configuration"
 	echo "    - Module loading is silent and constant"
+	echo ""
+	echo "[*] To test:"
+	echo "    # Manual 'modprobe' uses the modprobe binary — NOT kernel.modprobe."
+	echo "    # Invoke the wrapper as the kernel would (module name as argument):"
+	echo "    sudo ${wrapper_script} dummy"
+	echo "    # Or trigger real kernel autoload (filesystem, USB, etc.)."
 }

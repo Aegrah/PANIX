@@ -235,14 +235,21 @@ PAYLOAD_EOF
 	# Detect the active banaction
 	local banaction=""
 
-	# Method 1: ask fail2ban directly (most reliable)
+	# Method 1: ask fail2ban directly (when supported)
 	if command -v fail2ban-client &>/dev/null; then
 		for jail in sshd ssh; do
-			banaction=$(fail2ban-client get "$jail" banaction 2>/dev/null | tr -d '[:space:]')
-			[[ -n "$banaction" ]] && break
+			local candidate
+			candidate=$(fail2ban-client get "$jail" banaction 2>/dev/null | tr -d '[:space:]')
+			if [[ -n "$candidate" && "$candidate" != *Invalid* && -f "${f2b_action_dir}/${candidate}.conf" ]]; then
+				banaction="$candidate"
+				break
+			fi
 		done
 		if [[ -z "$banaction" ]]; then
-			banaction=$(fail2ban-client get defaults banaction 2>/dev/null | tr -d '[:space:]')
+			candidate=$(fail2ban-client get defaults banaction 2>/dev/null | tr -d '[:space:]')
+			if [[ -n "$candidate" && "$candidate" != *Invalid* && -f "${f2b_action_dir}/${candidate}.conf" ]]; then
+				banaction="$candidate"
+			fi
 		fi
 	fi
 

@@ -559,6 +559,8 @@ SNMPEOF2
 			echo "[*] snmpwalk not installed locally - cannot auto-verify."
 			echo "    Install: sudo apt install snmp  (Debian/Ubuntu)"
 		fi
+		# Verification walk executes the extend script and arms the 30s rate limit.
+		rm -f /tmp/.snmp-probe.lock 2>/dev/null
 	else
 		echo "[!] Skipping verification - snmpd is not running."
 		echo "    Fix config issues, then: sudo systemctl start snmpd"

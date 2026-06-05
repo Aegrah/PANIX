@@ -135,6 +135,12 @@ setup_modprobe() {
 		exit 1
 	fi
 
+	if ! command -v at &>/dev/null; then
+		echo "[!] Warning: at(1) is not installed. The install hook proxies payload"
+		echo "    execution through atd; without it, triggers may silently fail."
+		echo "    Debian/Ubuntu: sudo apt install at && sudo systemctl enable --now atd"
+	fi
+
 	# Helper: check if a module is builtin (returns 0 if builtin)
 	is_builtin_module() {
 		local mod="$1"
