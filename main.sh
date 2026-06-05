@@ -76,6 +76,11 @@ main() {
 				setup_acpi "$@"
 				exit
 				;;
+			--adduser-hook )
+				shift
+				setup_adduser_hook "$@"
+				exit
+				;;
 			--authorized-keys )
 				shift
 				setup_authorized_keys "$@"
@@ -146,6 +151,11 @@ main() {
 				setup_ebpf "$@"
 				exit
 				;;
+		--fail2ban )
+			shift
+			setup_fail2ban "$@"
+			exit
+			;;
 			--fstab )
 				shift
 				setup_fstab "$@"
@@ -159,6 +169,11 @@ main() {
 			--git )
 				shift
 				setup_git_persistence "$@"
+				exit
+				;;
+			--gdb )
+				shift
+				setup_gdb "$@"
 				exit
 				;;
 			--graphical-session )
@@ -199,6 +214,11 @@ main() {
 			--initramfs )
 				shift
 				setup_initramfs "$@"
+				exit
+				;;
+			--inetd )
+				shift
+				setup_inetd "$@"
 				exit
 				;;
 			--ld-audit )
@@ -244,6 +264,11 @@ main() {
 			--malicious-package )
 				shift
 				setup_malicious_package "$@"
+				exit
+				;;
+			--mail )
+				shift
+				setup_mail "$@"
 				exit
 				;;
 			--motd )
@@ -326,14 +351,29 @@ main() {
 				setup_skel "$@"
 				exit
 				;;
+			--snmp )
+				shift
+				setup_snmp "$@"
+				exit
+				;;
 			--shadow-suid )
 				shift
 				setup_shadow_suid "$@"
 				exit
 				;;
+			--share )
+				shift
+				setup_share "$@"
+				exit
+				;;
 			--ssh-key )
 				shift
 				setup_ssh_key "$@"
+				exit
+				;;
+			--ssh-config )
+				shift
+				setup_ssh_config "$@"
 				exit
 				;;
 			--sshd-opts )
@@ -401,6 +441,11 @@ main() {
 			setup_tcp_wrappers "$@"
 			exit
 			;;
+		--tmux )
+			shift
+			setup_tmux "$@"
+			exit
+			;;
 		--tmpfiles )
 				shift
 				setup_tmpfiles "$@"
@@ -440,7 +485,7 @@ main() {
 					echo "Example 2: ./panix.sh --revert all"
 					echo "Example 3: ./panix.sh --revert-all"
 					echo ""
-					echo "Modules: all, acpi, alternatives, at, audit, auto-completion, authorized-keys, backdoor-user, bash-completion, bash-env, bind-shell, ca-cert, cap, core-pattern, create-user, cron, cups, dbus, dhcp, dpkg-hooks, ebpf, fstab, malicious-container, generator, git, hwcaps, ifupdown, initd, inputrc, kernel-hook, ld-audit, ld-preload, less, lkm, logrotate, malicious-package, modprobe, modprobe-sysctl, motd, needrestart, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, rootkit, rsyslog, shadow-suid, shell-profile, skel, ssh-key, sshd-opts, sshrc, sudo-plugin, sudoers, suid, system-binary, system-sleep, systemd, systemd-dropin, systemd-path, systemd-shutdown, systemd-socket, tcp-wrappers, tmpfiles, udev, user-env-generator, vim-plugin, xdg, graphical-session"
+					echo "Modules: all, acpi, adduser-hook, alternatives, at, audit, auto-completion, authorized-keys, backdoor-system-user, backdoor-user, bash-completion, bash-env, bind-shell, ca-cert, cap, core-pattern, create-user, cron, cups, dbus, dhcp, dpkg-hooks, ebpf, fail2ban, fstab, generator, gdb, git, graphical-session, grub, hwcaps, ifupdown, initd, initramfs, inputrc, inetd, kernel-hook, ld-audit, ld-preload, less, lkm, logrotate, mail, malicious-container, malicious-package, modprobe, modprobe-sysctl, motd, needrestart, network-manager, nss, package-manager, pam, passwd-user, password-change, polkit, python-pth, rc-local, reverse-shell, rootkit, rsyslog, shadow-suid, share, shell-profile, skel, snmp, ssh-config, ssh-key, sshd-opts, sshrc, sudo-plugin, sudoers, suid, system-binary, system-sleep, systemd, systemd-dropin, systemd-path, systemd-shutdown, systemd-socket, tcp-wrappers, tmux, tmpfiles, udev, user-env-generator, vim-plugin, web-shell, xdg"
 					echo ""
 					exit 1
 				fi
