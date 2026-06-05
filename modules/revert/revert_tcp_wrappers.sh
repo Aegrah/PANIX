@@ -2,7 +2,7 @@ revert_tcp_wrappers() {
 	# Revert TCP wrappers persistence.
 	#
 	# Removes PANIX-injected spawn directives from /etc/hosts.allow
-	# and kills spawned payload processes.
+	# and removes the payload script.
 
 	if ! check_root; then
 		echo "Error: This function can only be run as root."

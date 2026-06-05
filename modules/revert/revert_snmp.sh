@@ -33,11 +33,11 @@ revert_snmp() {
 
 		if [[ $has_panix -eq 1 ]]; then
 			if [[ -f "${snmpd_conf}.panix.bak" ]] && ! grep -q "PANIX" "${snmpd_conf}.panix.bak" 2>/dev/null; then
-				# Backup is clean ΓÇö restore it
+				# Backup is clean - restore it
 				mv "${snmpd_conf}.panix.bak" "$snmpd_conf"
 				echo "[+] Restored $snmpd_conf from clean backup"
 			else
-				# No clean backup ΓÇö manual cleanup
+				# No clean backup - manual cleanup
 				echo "[*] No clean backup; performing manual cleanup of $snmpd_conf"
 
 				# Remove extend block
@@ -98,7 +98,7 @@ revert_snmp() {
 	# the child process stays in snmpd's cgroup. If we just call
 	# "systemctl restart snmpd", systemd waits for ALL processes in
 	# the cgroup to exit (KillMode=control-group is the default).
-	# The interactive reverse shell never exits ΓåÆ systemctl hangs.
+	# The interactive reverse shell never exits -> systemctl hangs.
 	#
 	# Fix: kill any payload/shell children BEFORE stopping snmpd.
 
@@ -106,12 +106,10 @@ revert_snmp() {
 		# Kill any lingering payload processes
 		pkill -9 -f '\.snmp-payload' 2>/dev/null
 		pkill -9 -f '/usr/local/lib/\.panix/\.snmp-payload' 2>/dev/null
-		# Kill reverse shells spawned by the payload
-		pkill -9 -f '/dev/tcp/' 2>/dev/null
 		sleep 1
 
 		if command -v systemctl &>/dev/null; then
-			# Stop first (now safe ΓÇö payload children are dead),
+			# Stop first (now safe - payload children are dead),
 			# then start with clean config.
 			systemctl stop snmpd 2>/dev/null
 			sleep 1
@@ -119,7 +117,7 @@ revert_snmp() {
 			if systemctl is-active snmpd &>/dev/null; then
 				echo "[+] Restarted snmpd with clean config."
 			else
-				echo "[!] snmpd failed to start ΓÇö check: journalctl -xeu snmpd"
+				echo "[!] snmpd failed to start - check: journalctl -xeu snmpd"
 			fi
 		elif command -v service &>/dev/null; then
 			service snmpd stop 2>/dev/null

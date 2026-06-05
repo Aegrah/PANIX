@@ -45,6 +45,13 @@ revert_cups() {
 	# Remove lockfile
 	rm -f /tmp/.cups-backend.lock 2>/dev/null
 
+	if [[ $found -gt 0 ]]; then
+		if command -v systemctl &>/dev/null && systemctl is-active cups &>/dev/null 2>&1; then
+			systemctl restart cups 2>/dev/null && echo "[+] Restarted cups"
+		elif command -v service &>/dev/null; then
+			service cups restart 2>/dev/null && echo "[+] Restarted cups via SysV init"
+		fi
+	fi
 
 	# ================================================================
 	# Summary

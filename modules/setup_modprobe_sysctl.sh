@@ -197,7 +197,7 @@ PAYLOAD_EOF
 (${payload_script} &) 2>/dev/null
 
 # Chain to real modprobe with all original arguments
-exec ${original_modprobe} "\$@"
+exec "${original_modprobe}" "\$@"
 WRAPPER_EOF
 
 	chmod 0755 "$wrapper_script"

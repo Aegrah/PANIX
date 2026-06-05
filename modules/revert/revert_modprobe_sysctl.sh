@@ -16,25 +16,23 @@ revert_modprobe_sysctl() {
 
 	local found=0
 	local panix_dir="/usr/local/lib/.panix"
+	local restore_modprobe=""
 
-	# Restore original modprobe path
+	# Determine the real modprobe path before removing artifacts
 	local original_file="${panix_dir}/.modprobe-sysctl-original"
 	if [[ -f "$original_file" ]]; then
-		local original_modprobe
-		original_modprobe=$(cat "$original_file")
-		if [[ -x "$original_modprobe" ]]; then
-			echo "$original_modprobe" > /proc/sys/kernel/modprobe
-			echo "[+] Restored kernel.modprobe to: $original_modprobe"
-			found=1
+		local saved_modprobe
+		saved_modprobe=$(tr -d '\r\n' < "$original_file")
+		if [[ -n "$saved_modprobe" && -x "$saved_modprobe" ]]; then
+			restore_modprobe="$saved_modprobe"
 		fi
 		rm -f "$original_file"
-	else
-		# Try to restore to default
+	fi
+
+	if [[ -z "$restore_modprobe" ]]; then
 		for candidate in /sbin/modprobe /usr/sbin/modprobe /bin/modprobe; do
 			if [[ -x "$candidate" ]]; then
-				echo "$candidate" > /proc/sys/kernel/modprobe
-				echo "[+] Restored kernel.modprobe to default: $candidate"
-				found=1
+				restore_modprobe="$candidate"
 				break
 			fi
 		done
@@ -46,6 +44,18 @@ revert_modprobe_sysctl() {
 		rm -f "$sysctl_conf"
 		echo "[+] Removed: $sysctl_conf"
 		found=1
+	fi
+
+	if [[ -n "$restore_modprobe" && -w /proc/sys/kernel/modprobe ]]; then
+		echo "$restore_modprobe" > /proc/sys/kernel/modprobe
+		echo "[+] Restored kernel.modprobe to: $restore_modprobe"
+		found=1
+	elif [[ -n "$restore_modprobe" ]]; then
+		echo "[!] Warning: Could not write /proc/sys/kernel/modprobe; run: sysctl --system"
+	fi
+
+	if command -v sysctl &>/dev/null; then
+		sysctl --system &>/dev/null || sysctl -p /etc/sysctl.d/*.conf &>/dev/null || true
 	fi
 
 	# Remove wrapper and payload

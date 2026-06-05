@@ -70,7 +70,7 @@ setup_systemd_shutdown() {
 				exit 0
 				;;
 			* )
-				echo "Invalid option for --shutdown: $1"
+				echo "Invalid option for --systemd-shutdown: $1"
 				echo "Try './panix.sh --systemd-shutdown --help' for more information."
 				exit 1
 				;;
@@ -82,7 +82,7 @@ setup_systemd_shutdown() {
 	# Validate arguments
 	# ================================================================
 	if ! check_root; then
-		echo "Error: --systemd --shutdown requires root privileges."
+		echo "Error: --systemd-shutdown requires root privileges."
 		exit 1
 	fi
 
@@ -119,7 +119,7 @@ setup_systemd_shutdown() {
 	done
 
 	# ================================================================
-	# Validate arguments
+	# Locate system-shutdown directory
 	# ================================================================
 	if [[ -z "$shutdown_dir" ]]; then
 		# Create it if systemd is present
