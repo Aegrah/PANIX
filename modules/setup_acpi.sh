@@ -8,14 +8,14 @@ setup_acpi() {
 	# ACPI event handler persistence.
 	#
 	# Abuses acpid's event handling mechanism to execute a payload when
-	# specific hardware events occur (power button, lid close, etc.).
+	# hardware or input events occur (power, lid, volume, key events, etc.).
 	#
 	# Drops an event definition in /etc/acpi/events/ and a handler script
 	# in /etc/acpi/. acpid executes the handler when the event fires.
 	#
-	# Default trigger: power button press (button/power) — fires when
-	# someone presses the power button or when a VM receives an ACPI
-	# shutdown signal.
+	# Installs both a specific power-button rule and a catch-all rule.
+	# The catch-all can fire on frequent, non-destructive events such as
+	# button/volumeup or button/up when the host reports them through acpid.
 	#
 	# Root only: requires write access to /etc/acpi/
 	# Requires: acpid installed and running
@@ -237,10 +237,14 @@ EOF
 	fi
 
 	echo ""
-	echo "[*] Trigger: Any ACPI hardware event (power button, lid close, etc.)."
-	echo "[*] The catch-all handler fires on ALL ACPI events."
-	echo "[*] Rate-limited to once per 30 seconds."
-	echo "[*] Survives reboots: yes (event files persist, acpid auto-starts)."
+	echo "[*] Trigger: Any event reported by acpid (power, lid, volume, key events, etc.)."
+	echo "[*] The catch-all rule (event=.*) invokes the handler for every reported event."
+	echo "[*] Discover a harmless trigger first: sudo acpi_listen"
+	echo "[*] Example: button/up may fire when Up Arrow is used to browse shell history."
+	echo "[*] The power-button rule is also installed, but shutdown can interrupt long-running payloads."
+	echo "[*] Payload throttle: best effort, once per 30 seconds."
+	echo "[*] Survives reboots: yes, when acpid remains installed and enabled."
+	echo "[*] The handler can also stage another durable mechanism, such as cron or systemd."
 	echo ""
 	echo "[*] Detection blind spot:"
 	echo "    - /etc/acpi/events/ is almost never audited"
