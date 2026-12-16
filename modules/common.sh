@@ -200,7 +200,7 @@ revert_all() {
 		revert_mail
 		revert_modprobe
 		revert_modprobe_sysctl
-		revert_motd_backdoor
+		revert_motd
 		revert_needrestart
 		revert_network_manager
 		revert_nss

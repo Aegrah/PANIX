@@ -38,7 +38,7 @@ cat modules/display_mitre_matrix.sh >> "$OUTPUT_FILE"
 # Exclude the dynamic sourcing block from main.sh
 echo "" >> "$OUTPUT_FILE"
 echo "# Main script logic" >> "$OUTPUT_FILE"
-cat main.sh >> "$OUTPUT_FILE"
+sed -n '/^main() {/,$p' main.sh >> "$OUTPUT_FILE"
 
 # Ensure proper line endings
 dos2unix panix.sh

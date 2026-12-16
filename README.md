@@ -10,47 +10,97 @@ PANIX is a powerful, modular, and highly customizable Linux persistence framewor
 ![](https://i.imgur.com/waxVImv.png)
 
 # Features
-PANIX provides a versatile suite of features for simulating and researching Linux persistence mechanisms.
+PANIX provides 87 techniques for simulating and researching Linux persistence mechanisms.
 
-| **Feature**                      | **Description**                                                                         |**Root**|**User**|
-|----------------------------------|-----------------------------------------------------------------------------------------|--------|--------|
-| **At Job Persistence**           | Implements persistence by adding entries to system jobs.                                | ✅    | ✅     |
-| **Authorized Keys**              | Adds a public key to the authorized_keys file for SSH access.                           | ✅    | ✅     |
-| **Backdoor User**                | Creates a backdoor user with `UID=0` (root privileges).                                 | ✅    | ❌     |
-| **Backdoor System User**         | Backdoor a system user (SSH access to news/nobody).                                     | ✅    | ❌     |
-| **Backdoored /etc/passwd**       | Directly adds a malicious user entry to `/etc/passwd`.                                  | ✅    | ❌     |
-| **Backdoored /etc/init.d**       | Establishes persistence via SysVinit (`/etc/init.d`).                                   | ✅    | ❌     |
-| **Backdoored /etc/rc.local**     | Establishes persistence via run control (`/etc/rc.local`).                              | ✅    | ❌     |
-| **Bind Shell**                   | Runs a pre-compiled/LOLBin bind shell for remote access.                                | ✅    | ✅     |
-| **Capabilities Backdoor**        | Adds specific capabilities to binaries to maintain persistence.                         | ✅    | ❌     |
-| **Cron Job Persistence**         | Sets up cron jobs to ensure persistence across reboots.                                 | ✅    | ✅     |
-| **Create User**                  | Creates a new user account on the system.                                               | ✅    | ❌     |
-| **D-Bus Backdoor**               | Creates a D-Bus service for root reverse shell access.                                  | ✅    | ❌     |
-| **Diamorphine Rootkit**          | Installs the Diamorphine Loadable Kernel Module Rootkit.                                | ✅    | ❌     |
-| **Initramfs Persistence**        | Injects a UID=0 backdoor user into initramfs on reboot.                                 | ✅    | ❌     |
-| **Git Persistence**              | Utilizes Git hooks or pagers to persist within Git repositories.                        | ✅    | ✅     |
-| **Generator Persistence**        | Leverages systemd generators to create persistent services.                             | ✅    | ❌     |
-| **GRUB Backdoor**                | Manipulates GRUB to execute a backdoor at boot.                                         | ✅    | ❌     |
-| **Malicious Container**          | Deploys a Docker container designed to host escape.                                     | ✅    | ✅     |
-| **Malicious Package**            | Installs a `DPKG/RPM` package to achieve persistence.                                   | ✅    | ❌     |
-| **NetworkManager**               | Installs a dispatcher script to persist upon network actions.                           | ✅    | ❌     |
-| **LD_PRELOAD Backdoor**          | Uses `LD_PRELOAD` to inject malicious libraries for persistence.                        | ✅    | ❌     |
-| **LKM Backdoor**                 | Loads a Loadable Kernel Module to maintain persistence.                                 | ✅    | ❌     |
-| **MOTD Backdoor**                | Alters Message of the Day (MOTD) to establish persistence.                              | ✅    | ❌     |
-| **Package Manager**              | Manipulates `APT/YUM/DNF` to establish persistence on usage.                            | ✅    | ❌     |
-| **PAM Persistence**              | Installs a PAM backdoor using a rogue module or pam_exec.                               | ✅    | ❌     |
-| **Password Change**              | Changes user passwords to secure backdoor accounts.                                     | ✅    | ❌     |
-| **Polkit Backdoor**              | Creates an overly permissive Polkit configuration backdoor.                             | ✅    | ❌     |
-| **Reverse Shell**                | Establishes a reverse shell (supporting multiple LOLBins).                              | ✅    | ✅     |
-| **Shell Profile Persistence**    | Modifies shell profiles to execute scripts upon user login.                             | ✅    | ✅     |
-| **SSH Key Persistence**          | Manipulates SSH keys to maintain persistent access via SSH.                             | ✅    | ✅     |
-| **Sudoers Backdoor**             | Alters the `/etc/sudoers` file to grant elevated privileges.                            | ✅    | ❌     |
-| **SUID Backdoor**                | Backdoors binaries by setting the SUID bit.                                             | ✅    | ❌     |
-| **System Binary Backdoor**       | Wraps system binaries to include backdoor functionality.                                | ✅    | ❌     |
-| **Systemd Service**              | Creates systemd services that ensure persistence on reboot.                             | ✅    | ✅     |
-| **Udev Persistence**             | Utilizes drivers to persist at the hardware interaction level.                          | ✅    | ❌     |
-| **Web Shell Persistence**        | Deploys web servers for remote access via web interfaces.                               | ✅    | ✅     |
-| **XDG Autostart**                | Employs XDG autostart directories to persist upon user login.                           | ✅    | ✅     |
+| **Feature** | **Description** | **Root** | **User** |
+|-------------|-----------------|:--------:|:--------:|
+| **ACPI Event Handler** | Executes from ACPI hardware events. | ✅ | ❌ |
+| **adduser.local Hook** | Executes when a user is created on Debian/Ubuntu. | ✅ | ❌ |
+| **Alternatives** | Hijacks the `update-alternatives` mechanism. | ✅ | ❌ |
+| **At Job Persistence** | Adds a command to an `at` job. | ✅ | ✅ |
+| **Auditd Plugin** | Executes from audit events through an auditd plugin. | ✅ | ❌ |
+| **Authorized Keys** | Adds a public key to `authorized_keys` for SSH access. | ✅ | ✅ |
+| **Auto-Completion Hijack** | Executes when shell tab completion is invoked. | ✅ | ❌ |
+| **BASH_ENV Injection** | Executes from non-interactive Bash scripts through `BASH_ENV`. | ✅ | ❌ |
+| **Backdoor System User** | Backdoors a system user for SSH access. | ✅ | ❌ |
+| **Backdoor User** | Creates a backdoor user with `UID=0`. | ✅ | ❌ |
+| **Bash Completion Hook** | Executes whenever a new Bash shell loads completion hooks. | ✅ | ❌ |
+| **Bind Shell** | Runs a precompiled or LOLBin-based bind shell. | ✅ | ✅ |
+| **CA Certificate Hook** | Executes from CA certificate update hooks. | ✅ | ❌ |
+| **Capabilities Backdoor** | Adds Linux capabilities to a binary. | ✅ | ❌ |
+| **Core Pattern Handler** | Pipes core dumps to a command through `kernel.core_pattern`. | ✅ | ❌ |
+| **Create User** | Creates a new user account. | ✅ | ❌ |
+| **Cron Job Persistence** | Adds a persistent cron job. | ✅ | ✅ |
+| **CUPS Backend/Filter** | Executes when a CUPS print job runs. | ✅ | ❌ |
+| **D-Bus Backdoor** | Hijacks a system or session D-Bus service. | ✅ | ✅ |
+| **DHCP Client Hook** | Executes when DHCP lease events occur. | ✅ | ❌ |
+| **Diamorphine Rootkit** | Installs the Diamorphine loadable kernel module rootkit. | ✅ | ❌ |
+| **DPKG/APT Hooks** | Executes after package-manager operations. | ✅ | ❌ |
+| **eBPF Magic Packet Backdoor** | Uses eBPF traffic control as a kernel-level network trigger. | ✅ | ❌ |
+| **Fail2Ban Action** | Executes from a Fail2Ban action. | ✅ | ❌ |
+| **fstab Mount Helper** | Executes a mount helper during boot-time mounts. | ✅ | ❌ |
+| **GDB Startup** | Executes through a targeted `.gdbinit` file. | ✅ | ✅ |
+| **Generator Persistence** | Uses a systemd generator to create persistent units. | ✅ | ❌ |
+| **Git Persistence** | Uses Git hooks or pagers inside Git repositories. | ✅ | ✅ |
+| **glibc-hwcaps Hijacking** | Hijacks shared-library resolution through `glibc-hwcaps`. | ✅ | ❌ |
+| **Graphical Session** | Hooks GDM, LightDM, SDDM, Xsession, or Wayland session startup. | ✅ | ✅ |
+| **GRUB Backdoor** | Modifies GRUB to execute a payload at boot. | ✅ | ❌ |
+| **ifupdown Hook** | Executes through an `if-up.d` network hook. | ✅ | ❌ |
+| **inetd/xinetd Service** | Registers a per-connection handler with an internet super-server. | ✅ | ❌ |
+| **Initramfs Persistence** | Injects a backdoor into initramfs for execution on reboot. | ✅ | ❌ |
+| **INPUTRC Key Binding** | Executes from a Readline key binding. | ✅ | ❌ |
+| **Kernel Install Hook** | Executes when the kernel is installed or updated. | ✅ | ❌ |
+| **LD_AUDIT Backdoor** | Uses `LD_AUDIT` for library injection and file hiding. | ✅ | ❌ |
+| **LD_PRELOAD Backdoor** | Uses `LD_PRELOAD` to inject a malicious library. | ✅ | ❌ |
+| **Less Pager** | Executes through `lessfilter` or `lesspipe`. | ✅ | ✅ |
+| **LKM Backdoor** | Loads a malicious kernel module. | ✅ | ❌ |
+| **Logrotate Hook** | Executes from a logrotate `postrotate` action. | ✅ | ❌ |
+| **Mail Hooks** | Uses aliases, forwarding, content filters, or `procmailrc`. | ✅ | ✅ |
+| **Malicious Container** | Deploys a Docker container with a host-escape path. | ✅ | ✅ |
+| **Malicious Package** | Installs a malicious DPKG or RPM package. | ✅ | ❌ |
+| **modprobe Install Hook** | Executes when a targeted kernel module is loaded. | ✅ | ❌ |
+| **kernel.modprobe Hijack** | Replaces the `kernel.modprobe` helper used for module autoloading. | ✅ | ❌ |
+| **MOTD Backdoor** | Executes through Message of the Day scripts. | ✅ | ❌ |
+| **needrestart Hook** | Executes Perl from a `needrestart` configuration hook. | ✅ | ❌ |
+| **NetworkManager Hook** | Uses a NetworkManager dispatcher script. | ✅ | ❌ |
+| **NSS Module** | Loads a malicious NSS module into identity-aware processes. | ✅ | ❌ |
+| **Package Manager Hooks** | Hooks APT, YUM, or DNF operations. | ✅ | ❌ |
+| **PAM Persistence** | Uses a rogue PAM module or `pam_exec`. | ✅ | ❌ |
+| **Backdoored /etc/passwd** | Adds a malicious user directly to `/etc/passwd`. | ✅ | ❌ |
+| **Password Change** | Changes a user password to retain account access. | ✅ | ❌ |
+| **Polkit Backdoor** | Creates an overly permissive Polkit rule. | ✅ | ❌ |
+| **Python Startup Hooks** | Uses `.pth`, `sitecustomize`, or `usercustomize` startup hooks. | ✅ | ✅ |
+| **Backdoored /etc/rc.local** | Executes from `/etc/rc.local`. | ✅ | ❌ |
+| **Reverse Shell** | Establishes a reverse shell using multiple supported LOLBins. | ✅ | ✅ |
+| **rsyslog omprog** | Executes from log events through the `omprog` module. | ✅ | ❌ |
+| **Shadow SUID** | Uses `binfmt_misc` to create SUID-like execution hidden from standard SUID searches. | ✅ | ❌ |
+| **Share/Mount Persistence** | Uses fstab, NFS, or Samba mount configuration. | ✅ | ❌ |
+| **Shell Profile Persistence** | Modifies shell profiles to execute at login or shell startup. | ✅ | ✅ |
+| **/etc/skel Poisoning** | Plants files that are copied into newly created user homes. | ✅ | ✅ |
+| **SNMP Extend** | Registers a remotely triggered SNMP extension. | ✅ | ❌ |
+| **SSH Client Configuration** | Executes through SSH client `Match exec` configuration. | ✅ | ✅ |
+| **SSH Key Persistence** | Adds or manipulates SSH keys. | ✅ | ✅ |
+| **SSHD AuthorizedKeysCommand** | Proxies SSH key lookup through `AuthorizedKeysCommand`. | ✅ | ❌ |
+| **SSH RC** | Executes commands when an SSH session starts. | ✅ | ✅ |
+| **Sudo Audit Plugin** | Registers a malicious sudo audit plugin. | ✅ | ❌ |
+| **Sudoers Backdoor** | Grants elevated privileges through sudoers configuration. | ✅ | ❌ |
+| **SUID Backdoor** | Sets the SUID bit on a backdoored binary. | ✅ | ❌ |
+| **System Binary Backdoor** | Wraps or replaces a system binary. | ✅ | ❌ |
+| **systemd Sleep Hook** | Executes on system suspend or resume. | ✅ | ❌ |
+| **Systemd Service** | Creates a persistent systemd service or timer. | ✅ | ✅ |
+| **Systemd Drop-In** | Overrides a systemd unit through a `.conf` drop-in. | ✅ | ✅ |
+| **Systemd Path Unit** | Executes when a monitored filesystem path changes. | ✅ | ❌ |
+| **Systemd Shutdown Hook** | Executes during shutdown or reboot. | ✅ | ❌ |
+| **Systemd Socket** | Uses socket activation for a zero-process listener. | ✅ | ❌ |
+| **Backdoored /etc/init.d** | Establishes persistence through a SysV init script. | ✅ | ❌ |
+| **TCP Wrappers** | Spawns a command from `/etc/hosts.allow` on a connection. | ✅ | ❌ |
+| **tmux/screen Configuration** | Executes when a tmux or screen session starts. | ✅ | ✅ |
+| **tmpfiles.d** | Uses tmpfiles configuration to restore a persistent payload. | ✅ | ❌ |
+| **Udev Persistence** | Executes from a udev hardware-event rule. | ✅ | ❌ |
+| **Systemd User Environment Generator** | Executes when a systemd user session environment is generated. | ✅ | ❌ |
+| **Vim Plugin** | Executes whenever Vim or Vi starts. | ✅ | ✅ |
+| **Web Shell Persistence** | Deploys a PHP or Python web shell. | ✅ | ✅ |
+| **XDG Autostart** | Executes from an XDG autostart entry at graphical login. | ✅ | ✅ |
 
 ![](https://i.imgur.com/waxVImv.png)
 
@@ -101,15 +151,15 @@ PANIX/
 ![](https://i.imgur.com/waxVImv.png)
 
 # Getting Started
-Getting PANIX up and running is as simple as downloading the script from the [release page](https://github.com/Aegrah/PANIX/releases/tag/panix-v2.1.0) and executing it:
+Getting PANIX up and running is as simple as downloading the script from the [release page](https://github.com/Aegrah/PANIX/releases/tag/panix-v3.0.0) and executing it:
 ```
-curl -sL https://github.com/Aegrah/PANIX/releases/download/panix-v2.1.0/panix.sh | bash
+curl -sL https://github.com/Aegrah/PANIX/releases/download/panix-v3.0.0/panix.sh | bash
 ```
 Or download it and execute it manually:
 ```
 # Download through curl or wget
-curl -sL https://github.com/Aegrah/PANIX/releases/download/panix-v2.1.0/panix.sh -o panix.sh
-wget https://github.com/Aegrah/PANIX/releases/download/panix-v2.1.0/panix.sh -O panix.sh
+curl -sL https://github.com/Aegrah/PANIX/releases/download/panix-v3.0.0/panix.sh -o panix.sh
+wget https://github.com/Aegrah/PANIX/releases/download/panix-v3.0.0/panix.sh -O panix.sh
 
 # Grant execution permissions and execute the script.
 chmod +x panix.sh
@@ -129,43 +179,93 @@ panix@panix-demo:~$ sudo ./panix.sh
 Root User Options:
 
   --at                   At job persistence
+  --acpi                 ACPI event handler persistence (hardware event trigger)
+  --adduser-hook         adduser.local hook persistence (fires on user creation, Debian/Ubuntu)
+  --audit                auditd plugin persistence (audit-event triggered execution)
   --authorized-keys      Add public key to authorized keys
+  --alternatives         Alternatives (update-alternatives) persistence
+  --auto-completion      Auto-completion hijack persistence (fires on tab-completion)
+  --bash-completion      Bash completion hook persistence (fires on every new shell)
+  --bash-env             BASH_ENV injection persistence (fires on non-interactive bash scripts)
   --backdoor-user        Create backdoor user
   --backdoor-system-user Create backdoor system user
-  --bind-shell           Execute backgrounded bind shell
+  --bind-shell           Execute backgrounded bind shell (supports multiple LOLBins)
+  --ca-cert              CA certificate update hook persistence (sleeper technique)
   --cap                  Add capabilities persistence
+  --core-pattern         kernel.core_pattern pipe handler persistence (crash-triggered)
   --create-user          Create a new user
   --cron                 Cron job persistence
-  --dbus                 D-Bus service persistence
+  --cups                 CUPS backend/filter persistence (print job trigger)
+  --dbus                 D-Bus persistence (system bus / session bus hijacking)
+  --dhcp                 DHCP client hook persistence (dhclient/dhcpcd lease-event trigger)
+  --dpkg-hooks           dpkg/APT post-invoke hook persistence (package operation trigger)
+  --ebpf                 eBPF magic packet backdoor (tc LOLBin, kernel-level trigger)
+  --fail2ban             fail2ban action persistence (attack-triggered, self-sustaining)
+  --fstab                fstab mount helper persistence (boot-time execution)
   --generator            Generator persistence
   --git                  Git hook/pager persistence
+  --gdb                  GDB .gdbinit persistence (developer-targeted, fires on gdb use)
   --grub                 GRUB bootloader persistence
+  --hwcaps               glibc-hwcaps shared library hijacking (no LD_PRELOAD, no config)
+  --ifupdown             ifupdown if-up.d hook script persistence
   --initd                SysV Init (init.d) persistence
-  --initramfs            Initramfs persistence 
-  --ld-preload           LD_PRELOAD backdoor persistence"
+  --kernel-hook          Kernel install hook persistence (fires on kernel updates)
+  --inputrc              Readline INPUTRC key binding persistence (keystroke-triggered)
+  --initramfs            Initramfs persistence
+  --inetd                inetd/xinetd super-server persistence (legacy, per-connection handler)
+  --ld-audit             LD_AUDIT file-hiding rootkit (educational technique showcase)
+  --ld-preload           LD_PRELOAD backdoor persistence
+  --less                 Less pager persistence (lessfilter/lesspipe)
   --lkm                  Loadable Kernel Module (LKM) persistence
-  --malicious-container  Docker container with host escape"
+  --logrotate            Logrotate postrotate persistence
+  --mail                 Mail persistence (alias/forward/content-filter/procmailrc)
+  --modprobe             modprobe.d install hook persistence (kernel module load trigger)
+  --modprobe-sysctl      kernel.modprobe sysctl hijack persistence (module auto-load trigger)
+  --malicious-container  Docker container with host escape
   --malicious-package    Build and Install a package for persistence (DPKG/RPM)
   --motd                 Message Of The Day (MOTD) persistence (not available on RHEL derivatives)
+  --needrestart          needrestart conf.d hook persistence (apt-operation triggered, Perl eval)
   --network-manager      NetworkManager dispatcher script persistence
+  --nss                  NSS module persistence (dlopen'd into sudo, su, sshd, id, etc.)
   --package-manager      Package Manager persistence (APT/YUM/DNF)
   --pam                  Pluggable Authentication Module (PAM) persistence (backdoored PAM & pam_exec)
   --passwd-user          Add user to /etc/passwd directly
   --password-change      Change user password
   --polkit               Allow pkexec as any user through Polkit
+  --python-pth           Python .pth file persistence (pth/sitecustomize/usercustomize)
   --rc-local             Run Control (rc.local) persistence
-  --reverse-shell        Reverse shell persistence (supports multiple LOLBins)"
-  --rootkit              Diamorphine (LKM) rootkit persistence 
+  --reverse-shell        Reverse shell persistence (supports multiple LOLBins)
+  --rsyslog              rsyslog omprog persistence (log-event triggered execution)
+  --rootkit              Diamorphine (LKM) rootkit persistence
+  --shadow-suid          Shadow SUID persistence (binfmt_misc, invisible to find -perm)
+  --share                Share/mount persistence (fstab/nfs/samba)
   --shell-profile        Shell profile persistence
+  --skel                 /etc/skel/ poisoning (forward-looking, new user persistence)
+  --snmp                 SNMP extend persistence (remote network trigger, zero process)
   --ssh-key              SSH key persistence
+  --ssh-config           SSH client config persistence (Match exec, lateral-movement trigger)
+  --sshd-opts            SSHD AuthorizedKeysCommand proxy persistence
+  --sshrc                SSH session run commands persistence (root/user)
+  --sudo-plugin          Sudo audit plugin persistence
   --sudoers              Sudoers persistence
   --suid                 SUID persistence
   --system-binary        System binary persistence
+  --system-sleep         systemd system-sleep hook persistence (suspend/resume trigger)
   --systemd              Systemd service persistence
+  --systemd-dropin       Systemd .conf drop-in override persistence
+  --systemd-path         systemd .path unit persistence (filesystem-event trigger)
+  --systemd-shutdown     systemd system-shutdown hook persistence (shutdown/reboot trigger)
+  --systemd-socket       systemd socket activation persistence (zero-process bind shell)
+  --tcp-wrappers         TCP wrappers spawn persistence (/etc/hosts.allow connection trigger)
+  --tmux                 tmux/screen config persistence (fires on session start)
+  --tmpfiles             Tmpfiles.d persistence enabler (self-healing profile.d payload)
   --udev                 Udev (driver) persistence
+  --user-env-generator   systemd user-environment-generator persistence (user session trigger)
+  --vim-plugin           Vim plugin persistence (fires on every vim/vi open)
   --web-shell            Web shell persistence (PHP/Python)
   --xdg                  XDG autostart persistence
-  --revert               Revert changes made by PANIX' default options
+  --graphical-session    Graphical session persistence (GDM/LightDM/SDDM/Xsession.d/Wayland)
+  --revert               Revert most changes made by PANIX' default options
   --mitre-matrix         Display the MITRE ATT&CK Matrix for PANIX
   --quiet (-q)           Quiet mode (no banner)
 ```
@@ -338,42 +438,92 @@ MITRE ATT&CK Matrix - Persistence Techniques Supported by PANIX
 Persistence Method        Technique Name                           Technique ID    Sub-technique Name                       Sub-technique ID     URL                                                                   
 -------------------       --------------                           -------------   -----------------                        ---------------      ---------------------------------------------                         
 --at                      Scheduled Task                           T1053           At                                       T1053.002            https://attack.mitre.org/techniques/T1053/002
+--acpi                    Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--adduser-hook            Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--audit                   Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --authorized-keys         Account Manipulation                     T1098           SSH Authorized Keys                      T1098.004            https://attack.mitre.org/techniques/T1098/004
 --backdoor-user           Create Account                           T1136           Local Account                            T1136.001            https://attack.mitre.org/techniques/T1136/001
 --backdoor-system-user    Account Manipulation                     T1098           SSH Authorized Keys                      T1098.004            https://attack.mitre.org/techniques/T1098/004
+--alternatives            Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--auto-completion         Event Triggered Execution                T1546           Unix Shell Configuration Modification    T1546.004            https://attack.mitre.org/techniques/T1546/004
+--bash-completion         Event Triggered Execution                T1546           Unix Shell Configuration Modification    T1546.004            https://attack.mitre.org/techniques/T1546/004
+--bash-env                Event Triggered Execution                T1546           Unix Shell Configuration Modification    T1546.004            https://attack.mitre.org/techniques/T1546/004
 --bind-shell              Command and Scripting Interpreter        T1059           Unix Shell                               T1059.004            https://attack.mitre.org/techniques/T1059/004
+--ca-cert                 Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --cap                     Abuse Elevation Control Mechanism        T1548           N/A                                      N/A                  https://attack.mitre.org/techniques/T1548
+--core-pattern            Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --create-user             Create Account                           T1136           Local Account                            T1136.001            https://attack.mitre.org/techniques/T1136/001
 --cron                    Scheduled Task                           T1053           Cron                                     T1053.003            https://attack.mitre.org/techniques/T1053/003
+--cups                    Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --dbus                    Create or Modify System Process          T1543           N/A                                      N/A                  https://attack.mitre.org/techniques/T1543
+--dhcp                    Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--dpkg-hooks              Event Triggered Execution                T1546           Installer Packages                       T1546.016            https://attack.mitre.org/techniques/T1546/016
+--ebpf                    Traffic Signaling                        T1205           Socket Filters                           T1205.002            https://attack.mitre.org/techniques/T1205/002
+--fail2ban                Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--fstab                   Boot or Logon Initialization Scripts     T1037           N/A                                      N/A                  https://attack.mitre.org/techniques/T1037
 --generator               Create or Modify System Process          T1543           Systemd Service                          T1543.002            https://attack.mitre.org/techniques/T1543/002
+--gdb                     Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --git                     Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
---grub                    Pre-OS Boot                              T1542           N/A                                      N/A                  https://attack.mitre.org/techniques/T1542
---initd                   Boot or Logon Initialization Scripts     T1037           N/A                                      N/A                  https://attack.mitre.org/techniques/T1037
---initramfs               Pre-OS Boot                              T1542           N/A                                      N/A                  https://attack.mitre.org/techniques/T1542
+--graphical-session       Boot or Logon Initialization Scripts     T1037           N/A                                      N/A                  https://attack.mitre.org/techniques/T1037
+--grub                    Pre-OS Boot                              T1542           Bootkit                                  T1542.003            https://attack.mitre.org/techniques/T1542/003
+--hwcaps                  Hijack Execution Flow                    T1574           Dynamic Linker Hijacking                 T1574.006            https://attack.mitre.org/techniques/T1574/006
+--ifupdown                Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--initd                   Boot or Logon Initialization Scripts     T1037           RC Scripts                               T1037.004            https://attack.mitre.org/techniques/T1037/004
+--inputrc                 Event Triggered Execution                T1546           Unix Shell Configuration Modification    T1546.004            https://attack.mitre.org/techniques/T1546/004
+--initramfs               Pre-OS Boot                              T1542           Bootkit                                  T1542.003            https://attack.mitre.org/techniques/T1542/003
+--inetd                   Create or Modify System Process          T1543           N/A                                      N/A                  https://attack.mitre.org/techniques/T1543
+--kernel-hook             Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--ld-audit                Hijack Execution Flow                    T1574           Dynamic Linker Hijacking                 T1574.006            https://attack.mitre.org/techniques/T1574/006
 --ld-preload              Hijack Execution Flow                    T1574           Dynamic Linker Hijacking                 T1574.006            https://attack.mitre.org/techniques/T1574/006
+--less                    Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --lkm                     Boot or Logon Autostart Execution        T1547           Kernel Modules and Extensions            T1547.006            https://attack.mitre.org/techniques/T1547/006
---malicious-container     Escape to Host                           T1610           N/A                                      N/A                  https://attack.mitre.org/techniques/T1610
+--logrotate               Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--malicious-container     Deploy Container                         T1610           N/A                                      N/A                  https://attack.mitre.org/techniques/T1610
+--mail                    Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--modprobe                Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--modprobe-sysctl         Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --malicious-package       Event Triggered Execution                T1546           Installer Packages                       T1546.016            https://attack.mitre.org/techniques/T1546/016
 --motd                    Boot or Logon Initialization Scripts     T1037           N/A                                      N/A                  https://attack.mitre.org/techniques/T1037
+--needrestart             Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --network-manager         Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--nss                     Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --package-manager         Event Triggered Execution                T1546           Installer Packages                       T1546.016            https://attack.mitre.org/techniques/T1546/016
 --pam                     Modify Authentication Process            T1556           Pluggable Authentication Modules         T1556.003            https://attack.mitre.org/techniques/T1556/003
 --passwd-user             Account Manipulation                     T1098           N/A                                      N/A                  https://attack.mitre.org/techniques/T1098
 --password-change         Account Manipulation                     T1098           N/A                                      N/A                  https://attack.mitre.org/techniques/T1098
---polkit                  Modify Authentication Process            T1556           N/A                                      N/A                  https://attack.mitre.org/techniques/T1556
+--polkit                  Abuse Elevation Control Mechanism        T1548           N/A                                      N/A                  https://attack.mitre.org/techniques/T1548
+--python-pth              Event Triggered Execution                T1546           Python Startup Hooks                     T1546.018            https://attack.mitre.org/techniques/T1546/018
 --rc-local                Boot or Logon Initialization Scripts     T1037           RC Scripts                               T1037.004            https://attack.mitre.org/techniques/T1037/004
 --reverse-shell           Command and Scripting Interpreter        T1059           Unix Shell                               T1059.004            https://attack.mitre.org/techniques/T1059/004
 --rootkit                 Rootkit                                  T1014           N/A                                      N/A                  https://attack.mitre.org/techniques/T1014
+--rsyslog                 Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--shadow-suid             Abuse Elevation Control Mechanism        T1548           Setuid and Setgid                        T1548.001            https://attack.mitre.org/techniques/T1548/001
+--share                   Boot or Logon Initialization Scripts     T1037           N/A                                      N/A                  https://attack.mitre.org/techniques/T1037
 --shell-profile           Event Triggered Execution                T1546           Unix Shell Configuration Modification    T1546.004            https://attack.mitre.org/techniques/T1546/004
+--skel                    Event Triggered Execution                T1546           Unix Shell Configuration Modification    T1546.004            https://attack.mitre.org/techniques/T1546/004
+--snmp                    Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --ssh-key                 Account Manipulation                     T1098           SSH Authorized Keys                      T1098.004            https://attack.mitre.org/techniques/T1098/004
+--ssh-config              Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--sshd-opts               Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--sshrc                   Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--sudo-plugin             Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --sudoers                 Abuse Elevation Control Mechanism        T1548           Sudo and Sudo Caching                    T1548.003            https://attack.mitre.org/techniques/T1548/003
 --suid                    Abuse Elevation Control Mechanism        T1548           Setuid and Setgid                        T1548.001            https://attack.mitre.org/techniques/T1548/001
 --system-binary           Compromise Host Software Binary          T1554           N/A                                      N/A                  https://attack.mitre.org/techniques/T1554
---systemd                 Create or Modify System Process          T1543           Systemd Service                          T1543.002            https://attack.mitre.org/techniques/T1543/002
+--system-sleep            Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--systemd                 Scheduled Task/Job                       T1053           Systemd Timers                           T1053.006            https://attack.mitre.org/techniques/T1053/006
+--systemd-dropin          Create or Modify System Process          T1543           Systemd Service                          T1543.002            https://attack.mitre.org/techniques/T1543/002
+--systemd-path            Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--systemd-shutdown        Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--systemd-socket          Create or Modify System Process          T1543           Systemd Service                          T1543.002            https://attack.mitre.org/techniques/T1543/002
+--tcp-wrappers            Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--tmux                    Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--tmpfiles                Event Triggered Execution                T1546           Unix Shell Configuration Modification    T1546.004            https://attack.mitre.org/techniques/T1546/004
 --udev                    Event Triggered Execution                T1546           Udev Rules                               T1546.017            https://attack.mitre.org/techniques/T1546/017
+--user-env-generator      Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
+--vim-plugin              Event Triggered Execution                T1546           N/A                                      N/A                  https://attack.mitre.org/techniques/T1546
 --web-shell               Server Software Component                T1505           Web Shell                                T1505.003            https://attack.mitre.org/techniques/T1505/003
---xdg                     Boot or Logon Autostart Execution        T1547           XDG Autostart Entries                    T1547.013            https://attack.mitre.org/techniques/T1547/013                     
+--xdg                     Boot or Logon Autostart Execution        T1547           XDG Autostart Entries                    T1547.013            https://attack.mitre.org/techniques/T1547/013
 
 Legend:
 Technique: High-level MITRE ATT&CK technique.

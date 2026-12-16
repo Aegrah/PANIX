@@ -3,6 +3,13 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	MODULES_DIR="$(dirname "${BASH_SOURCE[0]}")/modules"
 	for module in "$MODULES_DIR"/*.sh; do
 		if [[ -f $module ]]; then
+			# shellcheck source=/dev/null
+			source "$module"
+		fi
+	done
+	for module in "$MODULES_DIR"/revert/*.sh; do
+		if [[ -f $module ]]; then
+			# shellcheck source=/dev/null
 			source "$module"
 		fi
 	done
